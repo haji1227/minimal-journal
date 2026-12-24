@@ -1,0 +1,2276 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>静かな日記</title>
+  <style>
+    /* ==========================================================================
+       1. Design Tokens & Theme Variables
+       ========================================================================== */
+    :root {
+      --bg-app: #f6f7f9;
+      --bg-surface: #ffffff;
+      --bg-surface-hover: #f1f3f5;
+      --bg-input: #f1f3f5;
+      --bg-chip: #edf0f4;
+      --bg-chip-active: #2563eb;
+      --bg-accent-soft: #eff6ff;
+      --bg-danger-soft: #fef2f2;
+      --bg-overlay: rgba(15, 23, 42, 0.45);
+
+      --text-primary: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #9ca3af;
+      --text-inverse: #ffffff;
+      --text-accent: #2563eb;
+      --text-danger: #dc2626;
+      --text-star: #f59e0b;
+
+      --border-subtle: #e5e7eb;
+      --border-strong: #d1d5db;
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+      --shadow-fab: 0 6px 18px rgba(37, 99, 235, 0.35);
+
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-full: 9999px;
+
+      --nav-height: 64px;
+      --header-height: 56px;
+      --max-width: 640px;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #0f1115;
+      --bg-surface: #181b21;
+      --bg-surface-hover: #22262f;
+      --bg-input: #22262f;
+      --bg-chip: #252a34;
+      --bg-chip-active: #3b82f6;
+      --bg-accent-soft: rgba(59, 130, 246, 0.14);
+      --bg-danger-soft: rgba(239, 68, 68, 0.14);
+      --bg-overlay: rgba(0, 0, 0, 0.7);
+
+      --text-primary: #f3f4f6;
+      --text-secondary: #9ca3af;
+      --text-muted: #6b7280;
+      --text-inverse: #ffffff;
+      --text-accent: #60a5fa;
+      --text-danger: #f87171;
+      --text-star: #fbbf24;
+
+      --border-subtle: #262b35;
+      --border-strong: #374151;
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.4);
+      --shadow-fab: 0 6px 20px rgba(0, 0, 0, 0.55);
+    }
+
+    /* ==========================================================================
+       2. Reset & Base Styles
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    /* ==========================================================================
+       3. Layout Container
+       ========================================================================== */
+    .app-shell {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background-color: var(--bg-app);
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: var(--header-height);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: color-mix(in srgb, var(--bg-app) 88%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .app-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin: 0;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-full);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .icon-btn:hover, .icon-btn:active {
+      background-color: var(--bg-surface-hover);
+      color: var(--text-primary);
+    }
+
+    /* Main Content Area */
+    .app-main {
+      flex: 1;
+      padding: 12px 16px calc(var(--nav-height) + 84px + env(safe-area-inset-bottom));
+    }
+
+    .view-section {
+      display: none;
+      animation: fadeIn 0.18s ease-out;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       4. Search & Filter Chips
+       ========================================================================== */
+    .search-box {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 38px 0 42px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-surface);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--text-accent);
+      box-shadow: 0 0 0 3px var(--bg-accent-soft);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-full);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+    }
+
+    .search-clear.visible {
+      display: flex;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+
+    .filter-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      flex-shrink: 0;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: var(--radius-full);
+      background-color: var(--bg-chip);
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .chip.active {
+      background-color: var(--bg-chip-active);
+      color: var(--text-inverse);
+    }
+
+    /* ==========================================================================
+       5. On This Day Card
+       ========================================================================== */
+    .on-this-day {
+      background: linear-gradient(135deg, var(--bg-accent-soft), var(--bg-surface));
+      border: 1px solid color-mix(in srgb, var(--text-accent) 25%, var(--border-subtle));
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .on-this-day-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-accent);
+      margin-bottom: 10px;
+      letter-spacing: 0.03em;
+    }
+
+    .on-this-day-item {
+      padding: 10px 12px;
+      background-color: var(--bg-surface);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .on-this-day-item + .on-this-day-item {
+      margin-top: 8px;
+    }
+
+    .on-this-day-item:active {
+      background-color: var(--bg-surface-hover);
+    }
+
+    .on-this-day-year {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 2px;
+    }
+
+    .on-this-day-preview {
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* ==========================================================================
+       6. Timeline & Entry Cards
+       ========================================================================== */
+    .month-heading {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin: 20px 0 10px 4px;
+      letter-spacing: 0.04em;
+    }
+
+    .month-heading:first-child {
+      margin-top: 6px;
+    }
+
+    .entry-card {
+      display: flex;
+      gap: 14px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .entry-card:active {
+      transform: scale(0.99);
+      background-color: var(--bg-surface-hover);
+    }
+
+    .entry-date-col {
+      flex-shrink: 0;
+      width: 42px;
+      text-align: center;
+      padding-top: 2px;
+    }
+
+    .entry-day {
+      font-size: 1.35rem;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--text-primary);
+    }
+
+    .entry-weekday {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .entry-weekday.sun { color: #ef4444; }
+    .entry-weekday.sat { color: #3b82f6; }
+
+    .entry-body-col {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .entry-meta-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .entry-time {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .entry-star {
+      color: var(--text-star);
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .entry-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 0 0 4px 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .entry-excerpt {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      margin: 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+      white-space: pre-line;
+    }
+
+    .entry-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .tag-badge {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      background-color: var(--bg-chip);
+      color: var(--text-secondary);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      background-color: var(--bg-surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      margin-top: 16px;
+    }
+
+    .empty-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 16px;
+      border-radius: var(--radius-full);
+      background-color: var(--bg-accent-soft);
+      color: var(--text-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0 0 8px 0;
+    }
+
+    .empty-desc {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin: 0 0 24px 0;
+    }
+
+    .empty-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 280px;
+      margin: 0 auto;
+    }
+
+    /* ==========================================================================
+       7. Buttons
+       ========================================================================== */
+    .btn {
+      height: 44px;
+      padding: 0 18px;
+      border-radius: var(--radius-md);
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity 0.15s ease, background-color 0.15s ease;
+    }
+
+    .btn:active { opacity: 0.85; }
+
+    .btn-primary {
+      background-color: var(--bg-chip-active);
+      color: var(--text-inverse);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-chip);
+      color: var(--text-primary);
+    }
+
+    .btn-danger {
+      background-color: var(--bg-danger-soft);
+      color: var(--text-danger);
+    }
+
+    .btn-danger-solid {
+      background-color: var(--text-danger);
+      color: var(--text-inverse);
+    }
+
+    .btn-sm {
+      height: 36px;
+      padding: 0 12px;
+      font-size: 0.85rem;
+      border-radius: var(--radius-sm);
+    }
+
+    /* ==========================================================================
+       8. Calendar View
+       ========================================================================== */
+    .calendar-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .calendar-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .calendar-month-label {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .calendar-nav-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+
+    .cal-weekday {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding-bottom: 6px;
+    }
+
+    .cal-weekday.sun { color: #ef4444; }
+    .cal-weekday.sat { color: #3b82f6; }
+
+    .cal-day {
+      height: 42px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      transition: background-color 0.15s ease;
+    }
+
+    .cal-day.empty {
+      pointer-events: none;
+    }
+
+    .cal-day.today {
+      color: var(--text-accent);
+      font-weight: 700;
+      background-color: var(--bg-accent-soft);
+    }
+
+    .cal-day.selected {
+      background-color: var(--bg-chip-active);
+      color: var(--text-inverse);
+      font-weight: 700;
+    }
+
+    .cal-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: var(--radius-full);
+      background-color: var(--text-accent);
+      margin-top: 2px;
+    }
+
+    .cal-day.selected .cal-dot {
+      background-color: var(--text-inverse);
+    }
+
+    .cal-selected-heading {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin: 0 0 10px 4px;
+    }
+
+    /* ==========================================================================
+       9. Settings View
+       ========================================================================== */
+    .settings-group {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .settings-group-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin: 0 0 14px 0;
+      letter-spacing: 0.03em;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .stat-box {
+      background-color: var(--bg-app);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .stat-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      padding-top: 4px;
+    }
+
+    .segmented-control {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background-color: var(--bg-input);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+    }
+
+    .seg-btn {
+      height: 36px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .action-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .action-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      background-color: var(--bg-app);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 0.15s ease;
+    }
+
+    .action-row:active {
+      background-color: var(--bg-surface-hover);
+    }
+
+    .action-row-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .action-row-desc {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .action-row.danger .action-row-title {
+      color: var(--text-danger);
+    }
+
+    /* ==========================================================================
+       10. Bottom Navigation & FAB
+       ========================================================================== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: var(--max-width);
+      height: calc(var(--nav-height) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background-color: color-mix(in srgb, var(--bg-surface) 92%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-subtle);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      z-index: 30;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      transition: color 0.15s ease;
+    }
+
+    .nav-item.active {
+      color: var(--text-accent);
+    }
+
+    .fab {
+      position: fixed;
+      right: max(20px, calc(50% - var(--max-width) / 2 + 20px));
+      bottom: calc(var(--nav-height) + 18px + env(safe-area-inset-bottom));
+      width: 56px;
+      height: 56px;
+      border-radius: var(--radius-full);
+      background-color: var(--bg-chip-active);
+      color: var(--text-inverse);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-fab);
+      z-index: 35;
+      transition: transform 0.15s ease;
+    }
+
+    .fab:active {
+      transform: scale(0.92);
+    }
+
+    /* ==========================================================================
+       11. Fullscreen Editor Modal
+       ========================================================================== */
+    .editor-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background-color: var(--bg-surface);
+      display: none;
+      flex-direction: column;
+      max-width: var(--max-width);
+      margin: 0 auto;
+    }
+
+    .editor-modal.open {
+      display: flex;
+      animation: slideUp 0.2s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .editor-header {
+      height: var(--header-height);
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .editor-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .star-toggle.active {
+      color: var(--text-star);
+    }
+
+    .editor-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 14px 18px 24px;
+    }
+
+    .editor-date-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .editor-datetime {
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-input);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      outline: none;
+    }
+
+    .editor-char-count {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .editor-title-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-size: 1.2rem;
+      font-weight: 700;
+      padding: 4px 0 10px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+      outline: none;
+    }
+
+    .editor-title-input::placeholder {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .editor-textarea {
+      flex: 1;
+      min-height: 240px;
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-size: 1rem;
+      line-height: 1.8;
+      resize: none;
+      outline: none;
+      padding: 6px 0;
+    }
+
+    .editor-textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    .editor-tags-section {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 12px;
+      margin-top: 12px;
+    }
+
+    .editor-tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .editor-tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      background-color: var(--bg-accent-soft);
+      color: var(--text-accent);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .editor-tag-pill button {
+      display: inline-flex;
+      align-items: center;
+      color: inherit;
+      padding: 2px;
+    }
+
+    .tag-input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .tag-input {
+      flex: 1;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-input);
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .tag-suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag-suggestion-chip {
+      font-size: 0.78rem;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      background-color: var(--bg-chip);
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       12. Custom Confirm Dialog & Toast
+       ========================================================================== */
+    .dialog-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background-color: var(--bg-overlay);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .dialog-backdrop.open {
+      display: flex;
+    }
+
+    .dialog-box {
+      width: 100%;
+      max-width: 340px;
+      background-color: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      padding: 22px 20px 18px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .dialog-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0 0 8px 0;
+    }
+
+    .dialog-message {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin: 0 0 20px 0;
+      white-space: pre-line;
+    }
+
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--nav-height) + 22px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background-color: #1f2937;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: var(--radius-full);
+      font-size: 0.88rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    [data-theme="dark"] .toast {
+      background-color: #f3f4f6;
+      color: #111827;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden-file-input {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="app-header">
+      <h1 class="app-title" id="headerTitle">タイムライン</h1>
+      <button class="icon-btn" id="quickThemeBtn" aria-label="テーマ切替" title="ライト／ダーク切替">
+        <svg id="themeIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Main Content -->
+    <main class="app-main">
+      <!-- 1. Timeline View -->
+      <section id="view-timeline" class="view-section active">
+        <div class="search-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="searchInput" class="search-input" placeholder="本文・タイトル・タグを検索...">
+          <button id="searchClearBtn" class="search-clear" aria-label="検索をクリア">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div id="filterBar" class="filter-bar"></div>
+        <div id="onThisDayContainer"></div>
+        <div id="timelineContainer"></div>
+      </section>
+
+      <!-- 2. Calendar View -->
+      <section id="view-calendar" class="view-section">
+        <div class="calendar-card">
+          <div class="calendar-nav">
+            <span id="calMonthLabel" class="calendar-month-label"></span>
+            <div class="calendar-nav-group">
+              <button id="calTodayBtn" class="btn btn-secondary btn-sm">今月</button>
+              <button id="calPrevBtn" class="icon-btn" aria-label="前月">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              </button>
+              <button id="calNextBtn" class="icon-btn" aria-label="翌月">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </button>
+            </div>
+          </div>
+          <div class="calendar-grid" id="calendarGrid"></div>
+        </div>
+        <div id="calendarDayEntries"></div>
+      </section>
+
+      <!-- 3. Settings & Data Management View -->
+      <section id="view-settings" class="view-section">
+        <div class="settings-group">
+          <h2 class="settings-group-title">統計</h2>
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-label">総記事数</div>
+              <div class="stat-value" id="statCount">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">総文字数</div>
+              <div class="stat-value" id="statChars">0</div>
+            </div>
+          </div>
+          <div class="stat-meta" id="statLastExport">最終エクスポート: 未実施</div>
+        </div>
+
+        <div class="settings-group">
+          <h2 class="settings-group-title">外観テーマ</h2>
+          <div class="segmented-control" id="themeSegment">
+            <button class="seg-btn" data-theme-val="system">自動</button>
+            <button class="seg-btn" data-theme-val="light">ライト</button>
+            <button class="seg-btn" data-theme-val="dark">ダーク</button>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <h2 class="settings-group-title">エクスポート（書き出し）</h2>
+          <div class="action-list">
+            <button class="action-row" id="exportJsonBtn">
+              <div>
+                <div class="action-row-title">バックアップ用 JSON を書き出す</div>
+                <div class="action-row-desc">復元・移行用の完全なデータファイル（.json）</div>
+              </div>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            </button>
+            <button class="action-row" id="exportMdBtn">
+              <div>
+                <div class="action-row-title">閲覧・保管用 Markdown を書き出す</div>
+                <div class="action-row-desc">日付・曜日・タグを整形した単一ファイル（.md）</div>
+              </div>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <h2 class="settings-group-title">インポート（読み込み）</h2>
+          <div class="action-list">
+            <button class="action-row" id="importDayOneBtn">
+              <div>
+                <div class="action-row-title">Day One JSON を読み込む</div>
+                <div class="action-row-desc">画像記法や不要なエスケープを自動整形して取り込み</div>
+              </div>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            </button>
+            <button class="action-row" id="importBackupBtn">
+              <div>
+                <div class="action-row-title">本アプリのバックアップ JSON を読み込む</div>
+                <div class="action-row-desc">既存データとマージ復元（重複IDはスキップ）</div>
+              </div>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <h2 class="settings-group-title">データ管理</h2>
+          <div class="action-list">
+            <button class="action-row danger" id="clearAllBtn">
+              <div>
+                <div class="action-row-title">すべてのデータを削除</div>
+                <div class="action-row-desc">このブラウザに保存された日記を完全に消去します</div>
+              </div>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--text-danger)" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating Action Button -->
+    <button id="fabNewEntry" class="fab" aria-label="新しい日記を書く">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+    </button>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="メインナビゲーション">
+      <button class="nav-item active" data-view="timeline">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="8" y1="6" x2="21" y2="6"></line>
+          <line x1="8" y1="12" x2="21" y2="12"></line>
+          <line x1="8" y1="18" x2="21" y2="18"></line>
+          <line x1="3" y1="6" x2="3.01" y2="6"></line>
+          <line x1="3" y1="12" x2="3.01" y2="12"></line>
+          <line x1="3" y1="18" x2="3.01" y2="18"></line>
+        </svg>
+        <span>タイムライン</span>
+      </button>
+      <button class="nav-item" data-view="calendar">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        <span>カレンダー</span>
+      </button>
+      <button class="nav-item" data-view="settings">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        <span>設定・管理</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Fullscreen Editor Modal -->
+  <div id="editorModal" class="editor-modal" role="dialog" aria-modal="true" aria-label="日記の編集">
+    <div class="editor-header">
+      <button id="editorCloseBtn" class="icon-btn" aria-label="閉じる">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+      <div class="editor-header-actions">
+        <button id="editorStarBtn" class="icon-btn star-toggle" aria-label="お気に入り">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+        </button>
+        <button id="editorDeleteBtn" class="icon-btn" aria-label="削除" style="display: none; color: var(--text-danger);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+        </button>
+        <button id="editorSaveBtn" class="btn btn-primary btn-sm">保存</button>
+      </div>
+    </div>
+
+    <div class="editor-body">
+      <div class="editor-date-row">
+        <input type="datetime-local" id="editorDatetime" class="editor-datetime">
+        <span id="editorCharCount" class="editor-char-count">0 文字</span>
+      </div>
+      <input type="text" id="editorTitle" class="editor-title-input" placeholder="タイトル（任意）">
+      <textarea id="editorText" class="editor-textarea" placeholder="今日の出来事や思ったことを自由に書く..."></textarea>
+
+      <div class="editor-tags-section">
+        <div id="editorTagList" class="editor-tag-list"></div>
+        <div class="tag-input-row">
+          <input type="text" id="editorTagInput" class="tag-input" placeholder="タグを追加（Enterで確定）">
+          <button id="editorAddTagBtn" class="btn btn-secondary btn-sm">追加</button>
+        </div>
+        <div id="editorTagSuggestions" class="tag-suggestions"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Dialog -->
+  <div id="confirmDialog" class="dialog-backdrop" role="dialog" aria-modal="true">
+    <div class="dialog-box">
+      <h3 id="dialogTitle" class="dialog-title">確認</h3>
+      <p id="dialogMessage" class="dialog-message"></p>
+      <div class="dialog-actions">
+        <button id="dialogCancelBtn" class="btn btn-secondary btn-sm">キャンセル</button>
+        <button id="dialogConfirmBtn" class="btn btn-danger-solid btn-sm">実行</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Hidden File Inputs -->
+  <input type="file" id="dayOneFileInput" class="hidden-file-input" accept=".json,application/json">
+  <input type="file" id="backupFileInput" class="hidden-file-input" accept=".json,application/json">
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ======================================================================
+         1. IndexedDB Wrapper
+         ====================================================================== */
+      const DB_NAME = 'MinimalJournalDB';
+      const DB_VERSION = 1;
+      const STORE_NAME = 'entries';
+
+      function openDB() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              const store = db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+              store.createIndex('createdAt', 'createdAt', { unique: false });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function dbGetAll() {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const req = tx.objectStore(STORE_NAME).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function dbPut(entry) {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).put(entry);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function dbBulkPut(entries) {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          const store = tx.objectStore(STORE_NAME);
+          for (const entry of entries) {
+            store.put(entry);
+          }
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function dbDelete(id) {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).delete(id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function dbClear() {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      /* ======================================================================
+         2. Application State
+         ====================================================================== */
+      const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
+
+      const state = {
+        entries: [],
+        currentView: 'timeline',
+        searchQuery: '',
+        activeFilter: { type: 'all', value: null }, // 'all' | 'starred' | 'tag'
+        calYear: new Date().getFullYear(),
+        calMonth: new Date().getMonth(),
+        calSelectedDate: null, // 'YYYY-MM-DD'
+        editingId: null,
+        editorStarred: false,
+        editorTags: [],
+        themeMode: localStorage.getItem('mj_theme') || 'system'
+      };
+
+      /* ======================================================================
+         3. Utility Functions
+         ====================================================================== */
+      function generateUUID() {
+        if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+          return crypto.randomUUID();
+        }
+        return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+          const r = (Math.random() * 16) | 0;
+          return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+        });
+      }
+
+      function pad2(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function toDateKey(date) {
+        return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+      }
+
+      function toDatetimeLocalValue(isoString) {
+        const d = isoString ? new Date(isoString) : new Date();
+        return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+      }
+
+      function formatTime(date) {
+        return `${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getAllUniqueTags() {
+        const tagCounts = new Map();
+        for (const e of state.entries) {
+          for (const t of (e.tags || [])) {
+            tagCounts.set(t, (tagCounts.get(t) || 0) + 1);
+          }
+        }
+        return Array.from(tagCounts.entries())
+          .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ja'))
+          .map(([tag]) => tag);
+      }
+
+      let toastTimer = null;
+      function showToast(message) {
+        const el = document.getElementById('toast');
+        el.textContent = message;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+      }
+
+      function showConfirm({ title, message, confirmText = '実行', isDanger = true }) {
+        return new Promise((resolve) => {
+          const dialog = document.getElementById('confirmDialog');
+          const titleEl = document.getElementById('dialogTitle');
+          const msgEl = document.getElementById('dialogMessage');
+          const cancelBtn = document.getElementById('dialogCancelBtn');
+          const confirmBtn = document.getElementById('dialogConfirmBtn');
+
+          titleEl.textContent = title;
+          msgEl.textContent = message;
+          confirmBtn.textContent = confirmText;
+          confirmBtn.className = isDanger ? 'btn btn-danger-solid btn-sm' : 'btn btn-primary btn-sm';
+          dialog.classList.add('open');
+
+          const cleanup = (result) => {
+            dialog.classList.remove('open');
+            cancelBtn.onclick = null;
+            confirmBtn.onclick = null;
+            dialog.onclick = null;
+            resolve(result);
+          };
+
+          cancelBtn.onclick = () => cleanup(false);
+          confirmBtn.onclick = () => cleanup(true);
+          dialog.onclick = (e) => {
+            if (e.target === dialog) cleanup(false);
+          };
+        });
+      }
+
+      /* ======================================================================
+         4. Theme Management
+         ====================================================================== */
+      const mediaDark = window.matchMedia('(prefers-color-scheme: dark)');
+
+      function applyTheme() {
+        const mode = state.themeMode;
+        const isDark = mode === 'dark' || (mode === 'system' && mediaDark.matches);
+        document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+
+        // Update quick toggle icon
+        const icon = document.getElementById('themeIcon');
+        if (isDark) {
+          icon.innerHTML = '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>';
+        } else {
+          icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+        }
+
+        // Update segmented control
+        document.querySelectorAll('#themeSegment .seg-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.themeVal === mode);
+        });
+      }
+
+      mediaDark.addEventListener('change', () => {
+        if (state.themeMode === 'system') applyTheme();
+      });
+
+      /* ======================================================================
+         5. Rendering: Timeline
+         ====================================================================== */
+      function renderFilterBar() {
+        const container = document.getElementById('filterBar');
+        const tags = getAllUniqueTags();
+        const f = state.activeFilter;
+
+        let html = `
+          <button class="chip ${f.type === 'all' ? 'active' : ''}" data-filter-type="all">すべて</button>
+          <button class="chip ${f.type === 'starred' ? 'active' : ''}" data-filter-type="starred">★ お気に入り</button>
+        `;
+
+        for (const tag of tags) {
+          const isActive = f.type === 'tag' && f.value === tag;
+          html += `<button class="chip ${isActive ? 'active' : ''}" data-filter-type="tag" data-filter-val="${escapeHtml(tag)}">#${escapeHtml(tag)}</button>`;
+        }
+
+        container.innerHTML = html;
+      }
+
+      function renderOnThisDay() {
+        const container = document.getElementById('onThisDayContainer');
+        if (state.searchQuery || state.activeFilter.type !== 'all' || state.entries.length === 0) {
+          container.innerHTML = '';
+          return;
+        }
+
+        const today = new Date();
+        const tYear = today.getFullYear();
+        const tMonth = today.getMonth();
+        const tDate = today.getDate();
+
+        const matches = state.entries.filter((e) => {
+          const d = new Date(e.createdAt);
+          return d.getFullYear() < tYear && d.getMonth() === tMonth && d.getDate() === tDate;
+        });
+
+        if (matches.length === 0) {
+          container.innerHTML = '';
+          return;
+        }
+
+        let itemsHtml = matches.map((e) => {
+          const d = new Date(e.createdAt);
+          const yearsAgo = tYear - d.getFullYear();
+          const preview = e.title ? `${e.title} — ${e.text}` : e.text;
+          return `
+            <div class="on-this-day-item" data-entry-id="${escapeHtml(e.id)}">
+              <div class="on-this-day-year">${d.getFullYear()}年（${yearsAgo}年前の今日）</div>
+              <div class="on-this-day-preview">${escapeHtml(preview || '（本文なし）')}</div>
+            </div>
+          `;
+        }).join('');
+
+        container.innerHTML = `
+          <div class="on-this-day">
+            <div class="on-this-day-header">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+              過去の今日（${tMonth + 1}月${tDate}日）
+            </div>
+            ${itemsHtml}
+          </div>
+        `;
+      }
+
+      function buildEntryCardHtml(entry) {
+        const d = new Date(entry.createdAt);
+        const day = d.getDate();
+        const wd = d.getDay();
+        const wdClass = wd === 0 ? 'sun' : wd === 6 ? 'sat' : '';
+        const starHtml = entry.starred
+          ? `<span class="entry-star" aria-label="お気に入り"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></span>`
+          : '';
+        const titleHtml = entry.title ? `<h3 class="entry-title">${escapeHtml(entry.title)}</h3>` : '';
+        const tagsHtml = (entry.tags && entry.tags.length > 0)
+          ? `<div class="entry-tags">${entry.tags.map((t) => `<span class="tag-badge">#${escapeHtml(t)}</span>`).join('')}</div>`
+          : '';
+
+        return `
+          <article class="entry-card" data-entry-id="${escapeHtml(entry.id)}">
+            <div class="entry-date-col">
+              <div class="entry-day">${day}</div>
+              <div class="entry-weekday ${wdClass}">${WEEKDAYS[wd]}</div>
+            </div>
+            <div class="entry-body-col">
+              <div class="entry-meta-top">
+                <span class="entry-time">${formatTime(d)}</span>
+                ${starHtml}
+              </div>
+              ${titleHtml}
+              <p class="entry-excerpt">${escapeHtml(entry.text || '')}</p>
+              ${tagsHtml}
+            </div>
+          </article>
+        `;
+      }
+
+      function renderTimeline() {
+        renderFilterBar();
+        renderOnThisDay();
+
+        const container = document.getElementById('timelineContainer');
+
+        // Initial empty state (no entries at all)
+        if (state.entries.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+              </div>
+              <h2 class="empty-title">まだ日記がありません</h2>
+              <p class="empty-desc">このアプリのデータはすべてあなたの端末内だけに保存されます。最初の1件を書くか、Day OneのJSONを読み込んで始められます。</p>
+              <div class="empty-actions">
+                <button class="btn btn-primary" id="emptyNewBtn">最初の1件を書く</button>
+                <button class="btn btn-secondary" id="emptyImportBtn">Day One JSON を読み込む</button>
+              </div>
+            </div>
+          `;
+          document.getElementById('emptyNewBtn').onclick = () => openEditor(null);
+          document.getElementById('emptyImportBtn').onclick = () => document.getElementById('dayOneFileInput').click();
+          return;
+        }
+
+        // Filter entries
+        const q = state.searchQuery.trim().toLowerCase();
+        const filtered = state.entries.filter((e) => {
+          if (state.activeFilter.type === 'starred' && !e.starred) return false;
+          if (state.activeFilter.type === 'tag' && !(e.tags || []).includes(state.activeFilter.value)) return false;
+          if (q) {
+            const inTitle = (e.title || '').toLowerCase().includes(q);
+            const inText = (e.text || '').toLowerCase().includes(q);
+            const inTags = (e.tags || []).some((t) => t.toLowerCase().includes(q));
+            if (!inTitle && !inText && !inTags) return false;
+          }
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <h2 class="empty-title">一致する日記が見つかりません</h2>
+              <p class="empty-desc">検索キーワードやフィルター条件を変更してみてください。</p>
+            </div>
+          `;
+          return;
+        }
+
+        // Group by YYYY年M月
+        let html = '';
+        let currentMonthKey = '';
+        for (const entry of filtered) {
+          const d = new Date(entry.createdAt);
+          const monthKey = `${d.getFullYear()}年${d.getMonth() + 1}月`;
+          if (monthKey !== currentMonthKey) {
+            currentMonthKey = monthKey;
+            html += `<h2 class="month-heading">${monthKey}</h2>`;
+          }
+          html += buildEntryCardHtml(entry);
+        }
+
+        container.innerHTML = html;
+      }
+
+      /* ======================================================================
+         6. Rendering: Calendar
+         ====================================================================== */
+      function renderCalendar() {
+        const year = state.calYear;
+        const month = state.calMonth;
+        document.getElementById('calMonthLabel').textContent = `${year}年${month + 1}月`;
+
+        // Map dates that have entries
+        const entryDates = new Set();
+        for (const e of state.entries) {
+          entryDates.add(toDateKey(new Date(e.createdAt)));
+        }
+
+        const todayKey = toDateKey(new Date());
+        const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+        let html = WEEKDAYS.map((w, i) => {
+          const cls = i === 0 ? 'sun' : i === 6 ? 'sat' : '';
+          return `<div class="cal-weekday ${cls}">${w}</div>`;
+        }).join('');
+
+        for (let i = 0; i < firstDay; i++) {
+          html += `<div class="cal-day empty"></div>`;
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const key = `${year}-${pad2(month + 1)}-${pad2(day)}`;
+          const isToday = key === todayKey;
+          const isSelected = key === state.calSelectedDate;
+          const hasEntry = entryDates.has(key);
+          const classes = ['cal-day'];
+          if (isToday) classes.push('today');
+          if (isSelected) classes.push('selected');
+
+          html += `
+            <button class="${classes.join(' ')}" data-cal-date="${key}">
+              <span>${day}</span>
+              ${hasEntry ? '<span class="cal-dot"></span>' : '<span style="height:7px;"></span>'}
+            </button>
+          `;
+        }
+
+        document.getElementById('calendarGrid').innerHTML = html;
+        renderCalendarDayEntries();
+      }
+
+      function renderCalendarDayEntries() {
+        const container = document.getElementById('calendarDayEntries');
+        if (!state.calSelectedDate) {
+          container.innerHTML = `<p style="text-align:center;color:var(--text-muted);font-size:0.88rem;margin-top:16px;">日付をタップすると、その日の日記が表示されます</p>`;
+          return;
+        }
+
+        const [y, m, d] = state.calSelectedDate.split('-').map(Number);
+        const wd = WEEKDAYS[new Date(y, m - 1, d).getDay()];
+        const matches = state.entries.filter((e) => toDateKey(new Date(e.createdAt)) === state.calSelectedDate);
+
+        let html = `<h3 class="cal-selected-heading">${y}年${m}月${d}日（${wd}） — ${matches.length}件</h3>`;
+        if (matches.length === 0) {
+          html += `<p style="color:var(--text-muted);font-size:0.88rem;margin-left:4px;">この日の日記はありません。</p>`;
+        } else {
+          html += matches.map(buildEntryCardHtml).join('');
+        }
+        container.innerHTML = html;
+      }
+
+      /* ======================================================================
+         7. Rendering: Settings & Stats
+         ====================================================================== */
+      function renderSettings() {
+        const count = state.entries.length;
+        const chars = state.entries.reduce((sum, e) => sum + (e.text || '').length + (e.title || '').length, 0);
+        document.getElementById('statCount').textContent = count.toLocaleString('ja-JP');
+        document.getElementById('statChars').textContent = chars.toLocaleString('ja-JP');
+
+        const lastExport = localStorage.getItem('mj_last_export');
+        document.getElementById('statLastExport').textContent = lastExport
+          ? `最終エクスポート: ${lastExport}`
+          : '最終エクスポート: 未実施';
+      }
+
+      /* ======================================================================
+         8. Editor Modal Logic
+         ====================================================================== */
+      function openEditor(entryId) {
+        const modal = document.getElementById('editorModal');
+        const deleteBtn = document.getElementById('editorDeleteBtn');
+        const dtInput = document.getElementById('editorDatetime');
+        const titleInput = document.getElementById('editorTitle');
+        const textInput = document.getElementById('editorText');
+
+        if (entryId) {
+          const entry = state.entries.find((e) => e.id === entryId);
+          if (!entry) return;
+          state.editingId = entry.id;
+          state.editorStarred = !!entry.starred;
+          state.editorTags = [...(entry.tags || [])];
+          dtInput.value = toDatetimeLocalValue(entry.createdAt);
+          titleInput.value = entry.title || '';
+          textInput.value = entry.text || '';
+          deleteBtn.style.display = 'inline-flex';
+        } else {
+          state.editingId = null;
+          state.editorStarred = false;
+          state.editorTags = [];
+          dtInput.value = toDatetimeLocalValue(new Date().toISOString());
+          titleInput.value = '';
+          textInput.value = '';
+          deleteBtn.style.display = 'none';
+        }
+
+        updateEditorStarUI();
+        updateEditorCharCount();
+        renderEditorTags();
+        modal.classList.add('open');
+        if (!entryId) {
+          setTimeout(() => textInput.focus(), 100);
+        }
+      }
+
+      function closeEditor() {
+        document.getElementById('editorModal').classList.remove('open');
+      }
+
+      function updateEditorStarUI() {
+        const btn = document.getElementById('editorStarBtn');
+        btn.classList.toggle('active', state.editorStarred);
+        const svg = btn.querySelector('svg');
+        svg.setAttribute('fill', state.editorStarred ? 'currentColor' : 'none');
+      }
+
+      function updateEditorCharCount() {
+        const len = document.getElementById('editorText').value.length;
+        document.getElementById('editorCharCount').textContent = `${len.toLocaleString('ja-JP')} 文字`;
+      }
+
+      function renderEditorTags() {
+        const listEl = document.getElementById('editorTagList');
+        listEl.innerHTML = state.editorTags.map((tag) => `
+          <span class="editor-tag-pill">
+            #${escapeHtml(tag)}
+            <button type="button" data-remove-tag="${escapeHtml(tag)}" aria-label="タグ削除">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+          </span>
+        `).join('');
+
+        const existingTags = getAllUniqueTags().filter((t) => !state.editorTags.includes(t)).slice(0, 12);
+        const sugEl = document.getElementById('editorTagSuggestions');
+        sugEl.innerHTML = existingTags.map((tag) => `
+          <button type="button" class="tag-suggestion-chip" data-add-tag="${escapeHtml(tag)}">+ ${escapeHtml(tag)}</button>
+        `).join('');
+      }
+
+      function addTagToEditor(rawTag) {
+        const tag = rawTag.trim().replace(/^#+/, '');
+        if (!tag) return;
+        if (!state.editorTags.includes(tag)) {
+          state.editorTags.push(tag);
+          renderEditorTags();
+        }
+      }
+
+      async function saveCurrentEntry() {
+        const dtVal = document.getElementById('editorDatetime').value;
+        const title = document.getElementById('editorTitle').value.trim();
+        const text = document.getElementById('editorText').value.trim();
+
+        if (!title && !text) {
+          showToast('本文またはタイトルを入力してください');
+          return;
+        }
+
+        const nowIso = new Date().toISOString();
+        const createdAtIso = dtVal ? new Date(dtVal).toISOString() : nowIso;
+
+        const entry = {
+          id: state.editingId || generateUUID(),
+          createdAt: createdAtIso,
+          updatedAt: nowIso,
+          title,
+          text,
+          tags: [...state.editorTags],
+          starred: state.editorStarred
+        };
+
+        try {
+          await dbPut(entry);
+          await reloadEntries();
+          closeEditor();
+          showToast(state.editingId ? '日記を更新しました' : '日記を保存しました');
+        } catch (err) {
+          console.error(err);
+          showToast('保存に失敗しました');
+        }
+      }
+
+      async function deleteCurrentEntry() {
+        if (!state.editingId) return;
+        const ok = await showConfirm({
+          title: '日記を削除しますか？',
+          message: 'この操作は取り消せません。',
+          confirmText: '削除する',
+          isDanger: true
+        });
+        if (!ok) return;
+
+        try {
+          await dbDelete(state.editingId);
+          await reloadEntries();
+          closeEditor();
+          showToast('日記を削除しました');
+        } catch (err) {
+          console.error(err);
+          showToast('削除に失敗しました');
+        }
+      }
+
+      /* ======================================================================
+         9. Export & Import Functions
+         ====================================================================== */
+      function downloadFile(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        const now = new Date();
+        const stamp = `${now.getFullYear()}/${pad2(now.getMonth() + 1)}/${pad2(now.getDate())} ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+        localStorage.setItem('mj_last_export', stamp);
+        renderSettings();
+      }
+
+      function getTimestampForFilename() {
+        const d = new Date();
+        return `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}-${pad2(d.getHours())}${pad2(d.getMinutes())}`;
+      }
+
+      function exportAsJson() {
+        if (state.entries.length === 0) {
+          showToast('書き出す日記がありません');
+          return;
+        }
+        const payload = {
+          app: 'MinimalJournal',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          entries: state.entries
+        };
+        downloadFile(
+          JSON.stringify(payload, null, 2),
+          `journal-backup-${getTimestampForFilename()}.json`,
+          'application/json'
+        );
+        showToast(`${state.entries.length}件をJSONで書き出しました`);
+      }
+
+      function exportAsMarkdown() {
+        if (state.entries.length === 0) {
+          showToast('書き出す日記がありません');
+          return;
+        }
+        const lines = ['# 日記アーカイブ\n'];
+        for (const e of state.entries) {
+          const d = new Date(e.createdAt);
+          const dateStr = `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日（${WEEKDAYS[d.getDay()]}） ${formatTime(d)}`;
+          lines.push(`## ${dateStr}${e.starred ? ' ★' : ''}`);
+          if (e.title) lines.push(`### ${e.title}`);
+          if (e.tags && e.tags.length > 0) {
+            lines.push(`タグ: ${e.tags.map((t) => `#${t}`).join(' ')}`);
+          }
+          lines.push('');
+          lines.push(e.text || '');
+          lines.push('\n---\n');
+        }
+        downloadFile(
+          lines.join('\n'),
+          `journal-export-${getTimestampForFilename()}.md`,
+          'text/markdown;charset=utf-8'
+        );
+        showToast(`${state.entries.length}件をMarkdownで書き出しました`);
+      }
+
+      // Clean Day One specific markdown syntax & escapes
+      function cleanDayOneText(rawText) {
+        if (!rawText) return '';
+        let cleaned = rawText
+          // Remove Day One moment image/video/audio markdown links
+          .replace(/!\[[^\]]*\]\(dayone-moment:\/\/[^\)]+\)/gi, '')
+          // Unescape common Day One backslash escapes
+          .replace(/\\([.\-!()[\]_*#+\\])/g, '$1')
+          // Normalize excessive blank lines left by removed images
+          .replace(/\n{3,}/g, '\n\n')
+          .trim();
+        return cleaned;
+      }
+
+      async function handleDayOneImport(file) {
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+          if (!data || !Array.isArray(data.entries)) {
+            showToast('Day One形式のJSONではありません');
+            return;
+          }
+
+          const existingIds = new Set(state.entries.map((e) => e.id));
+          const toInsert = [];
+          let skipped = 0;
+
+          for (const item of data.entries) {
+            const id = item.uuid || generateUUID();
+            if (existingIds.has(id)) {
+              skipped++;
+              continue;
+            }
+            const createdAt = item.creationDate ? new Date(item.creationDate).toISOString() : new Date().toISOString();
+            const updatedAt = item.modifiedDate ? new Date(item.modifiedDate).toISOString() : createdAt;
+            const cleanedText = cleanDayOneText(item.text || '');
+            const tags = Array.isArray(item.tags) ? item.tags.map(String).filter(Boolean) : [];
+
+            toInsert.push({
+              id,
+              createdAt,
+              updatedAt,
+              title: '',
+              text: cleanedText,
+              tags,
+              starred: !!item.starred
+            });
+            existingIds.add(id);
+          }
+
+          if (toInsert.length > 0) {
+            await dbBulkPut(toInsert);
+            await reloadEntries();
+          }
+
+          showToast(`${toInsert.length}件を取り込みました${skipped > 0 ? `（重複${skipped}件スキップ）` : ''}`);
+        } catch (err) {
+          console.error(err);
+          showToast('JSONの読み込みに失敗しました');
+        }
+      }
+
+      async function handleBackupImport(file) {
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+          const list = Array.isArray(data) ? data : (Array.isArray(data.entries) ? data.entries : null);
+          if (!list) {
+            showToast('バックアップJSONの形式が正しくありません');
+            return;
+          }
+
+          const existingIds = new Set(state.entries.map((e) => e.id));
+          const toInsert = [];
+          let skipped = 0;
+
+          for (const item of list) {
+            const id = item.id || generateUUID();
+            if (existingIds.has(id)) {
+              skipped++;
+              continue;
+            }
+            toInsert.push({
+              id,
+              createdAt: item.createdAt || new Date().toISOString(),
+              updatedAt: item.updatedAt || item.createdAt || new Date().toISOString(),
+              title: item.title || '',
+              text: item.text || '',
+              tags: Array.isArray(item.tags) ? item.tags : [],
+              starred: !!item.starred
+            });
+            existingIds.add(id);
+          }
+
+          if (toInsert.length > 0) {
+            await dbBulkPut(toInsert);
+            await reloadEntries();
+          }
+
+          showToast(`${toInsert.length}件を復元しました${skipped > 0 ? `（重複${skipped}件スキップ）` : ''}`);
+        } catch (err) {
+          console.error(err);
+          showToast('バックアップの読み込みに失敗しました');
+        }
+      }
+
+      /* ======================================================================
+         10. Navigation & Data Reload
+         ====================================================================== */
+      const VIEW_TITLES = {
+        timeline: 'タイムライン',
+        calendar: 'カレンダー',
+        settings: '設定・管理'
+      };
+
+      function switchView(viewName) {
+        state.currentView = viewName;
+        document.getElementById('headerTitle').textContent = VIEW_TITLES[viewName];
+
+        document.querySelectorAll('.view-section').forEach((sec) => {
+          sec.classList.toggle('active', sec.id === `view-${viewName}`);
+        });
+        document.querySelectorAll('.nav-item').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.view === viewName);
+        });
+
+        // Hide FAB on settings screen
+        document.getElementById('fabNewEntry').style.display = viewName === 'settings' ? 'none' : 'flex';
+
+        if (viewName === 'timeline') renderTimeline();
+        if (viewName === 'calendar') renderCalendar();
+        if (viewName === 'settings') renderSettings();
+      }
+
+      async function reloadEntries() {
+        const all = await dbGetAll();
+        all.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        state.entries = all;
+        renderTimeline();
+        renderCalendar();
+        renderSettings();
+      }
+
+      /* ======================================================================
+         11. Event Listeners & Initialization
+         ====================================================================== */
+      function bindEvents() {
+        // Bottom Nav
+        document.querySelectorAll('.nav-item').forEach((btn) => {
+          btn.addEventListener('click', () => switchView(btn.dataset.view));
+        });
+
+        // Quick Theme Toggle
+        document.getElementById('quickThemeBtn').addEventListener('click', () => {
+          const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+          state.themeMode = isDark ? 'light' : 'dark';
+          localStorage.setItem('mj_theme', state.themeMode);
+          applyTheme();
+        });
+
+        // Settings Theme Segment
+        document.querySelectorAll('#themeSegment .seg-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.themeMode = btn.dataset.themeVal;
+            localStorage.setItem('mj_theme', state.themeMode);
+            applyTheme();
+          });
+        });
+
+        // Search
+        const searchInput = document.getElementById('searchInput');
+        const searchClear = document.getElementById('searchClearBtn');
+        searchInput.addEventListener('input', (e) => {
+          state.searchQuery = e.target.value;
+          searchClear.classList.toggle('visible', state.searchQuery.length > 0);
+          renderTimeline();
+        });
+        searchClear.addEventListener('click', () => {
+          searchInput.value = '';
+          state.searchQuery = '';
+          searchClear.classList.remove('visible');
+          renderTimeline();
+        });
+
+        // Filter Chips (Event Delegation)
+        document.getElementById('filterBar').addEventListener('click', (e) => {
+          const btn = e.target.closest('.chip');
+          if (!btn) return;
+          const type = btn.dataset.filterType;
+          const value = btn.dataset.filterVal || null;
+          state.activeFilter = { type, value };
+          renderTimeline();
+        });
+
+        // Open Entry on Card Click (Timeline, On This Day, Calendar)
+        const handleCardClick = (e) => {
+          const card = e.target.closest('[data-entry-id]');
+          if (card) openEditor(card.dataset.entryId);
+        };
+        document.getElementById('timelineContainer').addEventListener('click', handleCardClick);
+        document.getElementById('onThisDayContainer').addEventListener('click', handleCardClick);
+        document.getElementById('calendarDayEntries').addEventListener('click', handleCardClick);
+
+        // Calendar Navigation
+        document.getElementById('calPrevBtn').addEventListener('click', () => {
+          state.calMonth--;
+          if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
+          renderCalendar();
+        });
+        document.getElementById('calNextBtn').addEventListener('click', () => {
+          state.calMonth++;
+          if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
+          renderCalendar();
+        });
+        document.getElementById('calTodayBtn').addEventListener('click', () => {
+          const now = new Date();
+          state.calYear = now.getFullYear();
+          state.calMonth = now.getMonth();
+          state.calSelectedDate = toDateKey(now);
+          renderCalendar();
+        });
+        document.getElementById('calendarGrid').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-cal-date]');
+          if (!btn) return;
+          state.calSelectedDate = btn.dataset.calDate;
+          renderCalendar();
+        });
+
+        // FAB & Editor Controls
+        document.getElementById('fabNewEntry').addEventListener('click', () => openEditor(null));
+        document.getElementById('editorCloseBtn').addEventListener('click', closeEditor);
+        document.getElementById('editorSaveBtn').addEventListener('click', saveCurrentEntry);
+        document.getElementById('editorDeleteBtn').addEventListener('click', deleteCurrentEntry);
+        document.getElementById('editorStarBtn').addEventListener('click', () => {
+          state.editorStarred = !state.editorStarred;
+          updateEditorStarUI();
+        });
+        document.getElementById('editorText').addEventListener('input', updateEditorCharCount);
+
+        // Editor Tags
+        const tagInput = document.getElementById('editorTagInput');
+        document.getElementById('editorAddTagBtn').addEventListener('click', () => {
+          addTagToEditor(tagInput.value);
+          tagInput.value = '';
+        });
+        tagInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.isComposing) {
+            e.preventDefault();
+            addTagToEditor(tagInput.value);
+            tagInput.value = '';
+          }
+        });
+        document.getElementById('editorTagList').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-remove-tag]');
+          if (!btn) return;
+          state.editorTags = state.editorTags.filter((t) => t !== btn.dataset.removeTag);
+          renderEditorTags();
+        });
+        document.getElementById('editorTagSuggestions').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-add-tag]');
+          if (!btn) return;
+          addTagToEditor(btn.dataset.addTag);
+        });
+
+        // Export / Import Buttons
+        document.getElementById('exportJsonBtn').addEventListener('click', exportAsJson);
+        document.getElementById('exportMdBtn').addEventListener('click', exportAsMarkdown);
+
+        const dayOneInput = document.getElementById('dayOneFileInput');
+        document.getElementById('importDayOneBtn').addEventListener('click', () => dayOneInput.click());
+        dayOneInput.addEventListener('change', (e) => {
+          if (e.target.files[0]) handleDayOneImport(e.target.files[0]);
+          e.target.value = '';
+        });
+
+        const backupInput = document.getElementById('backupFileInput');
+        document.getElementById('importBackupBtn').addEventListener('click', () => backupInput.click());
+        backupInput.addEventListener('change', (e) => {
+          if (e.target.files[0]) handleBackupImport(e.target.files[0]);
+          e.target.value = '';
+        });
+
+        // Clear All Data (Double Confirm)
+        document.getElementById('clearAllBtn').addEventListener('click', async () => {
+          if (state.entries.length === 0) {
+            showToast('削除するデータがありません');
+            return;
+          }
+          const step1 = await showConfirm({
+            title: '全データを削除しますか？',
+            message: `保存されている ${state.entries.length} 件の日記がすべて消去されます。\n事前にJSONエクスポートしておくことをおすすめします。`,
+            confirmText: '次へ進む',
+            isDanger: true
+          });
+          if (!step1) return;
+
+          const step2 = await showConfirm({
+            title: '最終確認',
+            message: '本当によろしいですか？この操作は元に戻せません。',
+            confirmText: '完全に削除する',
+            isDanger: true
+          });
+          if (!step2) return;
+
+          await dbClear();
+          await reloadEntries();
+          showToast('すべてのデータを削除しました');
+        });
+      }
+
+      async function init() {
+        applyTheme();
+        bindEvents();
+        state.calSelectedDate = toDateKey(new Date());
+        try {
+          await reloadEntries();
+        } catch (err) {
+          console.error('IndexedDB初期化エラー:', err);
+          showToast('データベースの読み込みに失敗しました');
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
