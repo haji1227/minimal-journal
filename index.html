@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -1170,6 +1171,13 @@
         <div class="settings-group">
           <h2 class="settings-group-title">データ管理</h2>
           <div class="action-list">
+            <button class="action-row" id="convertTitlesBtn">
+              <div>
+                <div class="action-row-title">本文1行目の「# 」をタイトルへ一括変換</div>
+                <div class="action-row-desc">タイトルが空で本文が # 見出しで始まる日記を自動整理</div>
+              </div>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3"></path><path d="M9 20h6"></path><path d="M12 4v16"></path></svg>
+            </button>
             <button class="action-row danger" id="clearAllBtn">
               <div>
                 <div class="action-row-title">すべてのデータを削除</div>
@@ -1961,6 +1969,33 @@
         return cleaned;
       }
 
+      // Extract leading Markdown heading (# Title) into title field
+      function extractHeadingTitle(rawText) {
+        if (!rawText) return { title: '', text: '' };
+        const lines = rawText.replace(/\r\n/g, '\n').split('\n');
+        let firstNonEmptyIdx = -1;
+        for (let i = 0; i < lines.length; i++) {
+          if (lines[i].trim() !== '') {
+            firstNonEmptyIdx = i;
+            break;
+          }
+        }
+        if (firstNonEmptyIdx === -1) return { title: '', text: '' };
+
+        const match = lines[firstNonEmptyIdx].trim().match(/^#+\s+(.+)$/);
+        if (!match) {
+          return { title: '', text: rawText };
+        }
+
+        const title = match[1].trim();
+        let nextIdx = firstNonEmptyIdx + 1;
+        while (nextIdx < lines.length && lines[nextIdx].trim() === '') {
+          nextIdx++;
+        }
+        const remainingText = lines.slice(nextIdx).join('\n').trim();
+        return { title, text: remainingText };
+      }
+
       async function handleDayOneImport(file) {
         try {
           const text = await file.text();
@@ -1983,14 +2018,15 @@
             const createdAt = item.creationDate ? new Date(item.creationDate).toISOString() : new Date().toISOString();
             const updatedAt = item.modifiedDate ? new Date(item.modifiedDate).toISOString() : createdAt;
             const cleanedText = cleanDayOneText(item.text || '');
+            const extracted = extractHeadingTitle(cleanedText);
             const tags = Array.isArray(item.tags) ? item.tags.map(String).filter(Boolean) : [];
 
             toInsert.push({
               id,
               createdAt,
               updatedAt,
-              title: '',
-              text: cleanedText,
+              title: extracted.title,
+              text: extracted.text,
               tags,
               starred: !!item.starred
             });
@@ -2229,6 +2265,39 @@
           e.target.value = '';
         });
 
+        // Bulk convert leading "# Title" lines into title field
+        document.getElementById('convertTitlesBtn').addEventListener('click', async () => {
+          const toUpdate = [];
+          const nowIso = new Date().toISOString();
+
+          for (const entry of state.entries) {
+            if ((entry.title || '').trim() !== '') continue;
+            const extracted = extractHeadingTitle(entry.text || '');
+            if (extracted.title) {
+              toUpdate.push({
+                ...entry,
+                title: extracted.title,
+                text: extracted.text,
+                updatedAt: nowIso
+              });
+            }
+          }
+
+          if (toUpdate.length === 0) {
+            showToast('変換対象の日記はありませんでした');
+            return;
+          }
+
+          try {
+            await dbBulkPut(toUpdate);
+            await reloadEntries();
+            showToast(`${toUpdate.length}件の日記のタイトルを整理しました`);
+          } catch (err) {
+            console.error(err);
+            showToast('タイトルの一括変換に失敗しました');
+          }
+        });
+
         // Clear All Data (Double Confirm)
         document.getElementById('clearAllBtn').addEventListener('click', async () => {
           if (state.entries.length === 0) {
@@ -2274,3 +2343,4 @@
   </script>
 </body>
 </html>
+```
