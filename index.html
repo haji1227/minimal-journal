@@ -1,23 +1,38 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>静かな日記</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Quiet Journal</title>
+
+  <!-- PWA / Fullscreen Standalone Meta Tags -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Journal">
+  <meta name="theme-color" id="metaThemeColor" content="#0f1115">
+
+  <!-- Inline SVG App Icon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f1115'/%3E%3Crect x='116' y='96' width='280' height='320' rx='36' fill='%23181b21' stroke='%233b82f6' stroke-width='20'/%3E%3Cpath d='M180 184h152M180 256h152M180 328h96' stroke='%23f3f4f6' stroke-width='22' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f1115'/%3E%3Crect x='116' y='96' width='280' height='320' rx='36' fill='%23181b21' stroke='%233b82f6' stroke-width='20'/%3E%3Cpath d='M180 184h152M180 256h152M180 328h96' stroke='%23f3f4f6' stroke-width='22' stroke-linecap='round'/%3E%3C/svg%3E">
+
+  <!-- Inline Web App Manifest for Standalone (No URL Bar) -->
+  <link rel="manifest" id="appManifest">
+
   <style>
     /* ==========================================================================
        1. Design Tokens & Theme Variables
        ========================================================================== */
     :root {
-      --bg-app: #f6f7f9;
+      --bg-app: #f7f8fa;
       --bg-surface: #ffffff;
-      --bg-surface-hover: #f1f3f5;
-      --bg-input: #f1f3f5;
-      --bg-chip: #edf0f4;
+      --bg-surface-hover: #f1f3f6;
+      --bg-input: #eff1f5;
+      --bg-chip: #ebedf2;
       --bg-chip-active: #2563eb;
-      --bg-accent-soft: #eff6ff;
-      --bg-danger-soft: #fef2f2;
-      --bg-overlay: rgba(15, 23, 42, 0.45);
+      --bg-accent-soft: rgba(37, 99, 235, 0.1);
+      --bg-danger-soft: rgba(220, 38, 38, 0.1);
+      --bg-overlay: rgba(15, 23, 42, 0.5);
 
       --text-primary: #111827;
       --text-secondary: #4b5563;
@@ -31,31 +46,31 @@
       --border-strong: #d1d5db;
 
       --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
-      --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
-      --shadow-fab: 0 6px 18px rgba(37, 99, 235, 0.35);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
+      --shadow-fab: 0 8px 20px rgba(37, 99, 235, 0.35);
 
-      --radius-sm: 8px;
-      --radius-md: 14px;
-      --radius-lg: 20px;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
       --radius-full: 9999px;
 
-      --nav-height: 64px;
-      --header-height: 56px;
+      --nav-height: 62px;
+      --header-height: 54px;
       --max-width: 640px;
 
-      --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
     }
 
     [data-theme="dark"] {
       --bg-app: #0f1115;
-      --bg-surface: #181b21;
-      --bg-surface-hover: #22262f;
-      --bg-input: #22262f;
-      --bg-chip: #252a34;
+      --bg-surface: #161920;
+      --bg-surface-hover: #1e222b;
+      --bg-input: #1d212a;
+      --bg-chip: #222732;
       --bg-chip-active: #3b82f6;
-      --bg-accent-soft: rgba(59, 130, 246, 0.14);
+      --bg-accent-soft: rgba(59, 130, 246, 0.16);
       --bg-danger-soft: rgba(239, 68, 68, 0.14);
-      --bg-overlay: rgba(0, 0, 0, 0.7);
+      --bg-overlay: rgba(0, 0, 0, 0.72);
 
       --text-primary: #f3f4f6;
       --text-secondary: #9ca3af;
@@ -65,12 +80,12 @@
       --text-danger: #f87171;
       --text-star: #fbbf24;
 
-      --border-subtle: #262b35;
-      --border-strong: #374151;
+      --border-subtle: #242934;
+      --border-strong: #343b4a;
 
-      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
-      --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.4);
-      --shadow-fab: 0 6px 20px rgba(0, 0, 0, 0.55);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+      --shadow-fab: 0 8px 24px rgba(0, 0, 0, 0.6);
     }
 
     /* ==========================================================================
@@ -91,6 +106,7 @@
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
+      overscroll-behavior-y: none;
     }
 
     button, input, textarea {
@@ -105,8 +121,16 @@
       padding: 0;
     }
 
+    mark {
+      background-color: var(--bg-accent-soft);
+      color: var(--text-accent);
+      border-radius: 3px;
+      padding: 0 2px;
+      font-weight: 700;
+    }
+
     /* ==========================================================================
-       3. Layout Container
+       3. Layout Shell & Safe Areas
        ========================================================================== */
     .app-shell {
       max-width: var(--max-width);
@@ -118,26 +142,27 @@
       background-color: var(--bg-app);
     }
 
-    /* Header */
     .app-header {
       position: sticky;
       top: 0;
       z-index: 20;
-      height: var(--header-height);
-      padding: 0 16px;
+      padding-top: env(safe-area-inset-top);
+      height: calc(var(--header-height) + env(safe-area-inset-top));
+      padding-left: 18px;
+      padding-right: 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background-color: color-mix(in srgb, var(--bg-app) 88%, transparent);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background-color: color-mix(in srgb, var(--bg-app) 86%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border-subtle);
     }
 
     .app-title {
       font-size: 1.15rem;
       font-weight: 700;
-      letter-spacing: 0.02em;
+      letter-spacing: -0.02em;
       margin: 0;
     }
 
@@ -157,10 +182,9 @@
       color: var(--text-primary);
     }
 
-    /* Main Content Area */
     .app-main {
       flex: 1;
-      padding: 12px 16px calc(var(--nav-height) + 84px + env(safe-area-inset-bottom));
+      padding: 14px 16px calc(var(--nav-height) + 86px + env(safe-area-inset-bottom));
     }
 
     .view-section {
@@ -178,7 +202,7 @@
     }
 
     /* ==========================================================================
-       4. Search & Filter Chips
+       4. Search, Filters & Inline Tag Drawer
        ========================================================================== */
     .search-box {
       position: relative;
@@ -196,12 +220,12 @@
 
     .search-input {
       width: 100%;
-      height: 44px;
-      padding: 0 38px 0 42px;
+      height: 42px;
+      padding: 0 38px 0 40px;
       border-radius: var(--radius-full);
       border: 1px solid var(--border-subtle);
       background-color: var(--bg-surface);
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       outline: none;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
@@ -213,7 +237,7 @@
 
     .search-clear {
       position: absolute;
-      right: 8px;
+      right: 7px;
       top: 50%;
       transform: translateY(-50%);
       width: 28px;
@@ -231,10 +255,11 @@
 
     .filter-bar {
       display: flex;
+      align-items: center;
       gap: 8px;
       overflow-x: auto;
-      padding-bottom: 8px;
-      margin-bottom: 8px;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
       scrollbar-width: none;
     }
 
@@ -249,17 +274,101 @@
       border-radius: var(--radius-full);
       background-color: var(--bg-chip);
       color: var(--text-secondary);
-      font-size: 0.85rem;
-      font-weight: 500;
+      font-size: 0.84rem;
+      font-weight: 600;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       transition: background-color 0.15s ease, color 0.15s ease;
     }
 
     .chip.active {
       background-color: var(--bg-chip-active);
       color: var(--text-inverse);
+    }
+
+    .chip-close {
+      display: inline-flex;
+      align-items: center;
+      opacity: 0.85;
+    }
+
+    /* Timeline Incremental Tag Search Drawer */
+    .tag-drawer {
+      display: none;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+      animation: fadeIn 0.15s ease-out;
+    }
+
+    .tag-drawer.open {
+      display: block;
+    }
+
+    .tag-drawer-input-wrap {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .tag-drawer-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 34px 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-input);
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .tag-drawer-input:focus {
+      border-color: var(--text-accent);
+    }
+
+    .tag-drawer-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 168px;
+      overflow-y: auto;
+    }
+
+    .tag-drawer-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: var(--radius-full);
+      background-color: var(--bg-chip);
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      font-weight: 500;
+      transition: background-color 0.15s ease;
+    }
+
+    .tag-drawer-chip.active {
+      background-color: var(--bg-chip-active);
+      color: var(--text-inverse);
+    }
+
+    .tag-drawer-count {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tag-drawer-chip.active .tag-drawer-count {
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .tag-drawer-empty {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      padding: 6px 2px;
     }
 
     /* ==========================================================================
@@ -270,7 +379,7 @@
       border: 1px solid color-mix(in srgb, var(--text-accent) 25%, var(--border-subtle));
       border-radius: var(--radius-md);
       padding: 14px 16px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       box-shadow: var(--shadow-sm);
     }
 
@@ -278,11 +387,12 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
       color: var(--text-accent);
       margin-bottom: 10px;
-      letter-spacing: 0.03em;
     }
 
     .on-this-day-item {
@@ -291,19 +401,14 @@
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-subtle);
       cursor: pointer;
-      transition: background-color 0.15s ease;
     }
 
     .on-this-day-item + .on-this-day-item {
       margin-top: 8px;
     }
 
-    .on-this-day-item:active {
-      background-color: var(--bg-surface-hover);
-    }
-
     .on-this-day-year {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
       color: var(--text-secondary);
       margin-bottom: 2px;
@@ -322,11 +427,12 @@
        6. Timeline & Entry Cards
        ========================================================================== */
     .month-heading {
-      font-size: 0.85rem;
+      font-size: 0.78rem;
       font-weight: 700;
-      color: var(--text-secondary);
-      margin: 20px 0 10px 4px;
-      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin: 22px 0 10px 4px;
     }
 
     .month-heading:first-child {
@@ -353,23 +459,26 @@
 
     .entry-date-col {
       flex-shrink: 0;
-      width: 42px;
+      width: 40px;
       text-align: center;
       padding-top: 2px;
     }
 
     .entry-day {
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       font-weight: 700;
       line-height: 1.1;
+      letter-spacing: -0.02em;
       color: var(--text-primary);
     }
 
     .entry-weekday {
-      font-size: 0.75rem;
-      font-weight: 600;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
       color: var(--text-muted);
-      margin-top: 2px;
+      margin-top: 3px;
     }
 
     .entry-weekday.sun { color: #ef4444; }
@@ -389,8 +498,9 @@
     }
 
     .entry-time {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
     }
 
     .entry-star {
@@ -429,7 +539,7 @@
     }
 
     .tag-badge {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       padding: 2px 8px;
       border-radius: var(--radius-full);
       background-color: var(--bg-chip);
@@ -439,16 +549,16 @@
     /* Empty State */
     .empty-state {
       text-align: center;
-      padding: 48px 20px;
+      padding: 46px 20px;
       background-color: var(--bg-surface);
       border: 1px dashed var(--border-strong);
       border-radius: var(--radius-lg);
-      margin-top: 16px;
+      margin-top: 14px;
     }
 
     .empty-icon {
-      width: 56px;
-      height: 56px;
+      width: 54px;
+      height: 54px;
       margin: 0 auto 16px;
       border-radius: var(--radius-full);
       background-color: var(--bg-accent-soft);
@@ -465,16 +575,16 @@
     }
 
     .empty-desc {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: var(--text-secondary);
-      margin: 0 0 24px 0;
+      margin: 0 0 22px 0;
     }
 
     .empty-actions {
       display: flex;
       flex-direction: column;
       gap: 10px;
-      max-width: 280px;
+      max-width: 260px;
       margin: 0 auto;
     }
 
@@ -485,7 +595,7 @@
       height: 44px;
       padding: 0 18px;
       border-radius: var(--radius-md);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
@@ -506,11 +616,6 @@
       color: var(--text-primary);
     }
 
-    .btn-danger {
-      background-color: var(--bg-danger-soft);
-      color: var(--text-danger);
-    }
-
     .btn-danger-solid {
       background-color: var(--text-danger);
       color: var(--text-inverse);
@@ -518,8 +623,8 @@
 
     .btn-sm {
       height: 36px;
-      padding: 0 12px;
-      font-size: 0.85rem;
+      padding: 0 14px;
+      font-size: 0.84rem;
       border-radius: var(--radius-sm);
     }
 
@@ -545,6 +650,7 @@
     .calendar-month-label {
       font-size: 1.05rem;
       font-weight: 700;
+      letter-spacing: -0.01em;
     }
 
     .calendar-nav-group {
@@ -561,8 +667,9 @@
     }
 
     .cal-weekday {
-      font-size: 0.75rem;
-      font-weight: 600;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
       color: var(--text-muted);
       padding-bottom: 6px;
     }
@@ -577,16 +684,12 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      position: relative;
       font-size: 0.9rem;
       font-weight: 500;
       color: var(--text-primary);
-      transition: background-color 0.15s ease;
     }
 
-    .cal-day.empty {
-      pointer-events: none;
-    }
+    .cal-day.empty { pointer-events: none; }
 
     .cal-day.today {
       color: var(--text-accent);
@@ -613,7 +716,7 @@
     }
 
     .cal-selected-heading {
-      font-size: 0.9rem;
+      font-size: 0.86rem;
       font-weight: 700;
       color: var(--text-secondary);
       margin: 0 0 10px 4px;
@@ -632,11 +735,12 @@
     }
 
     .settings-group-title {
-      font-size: 0.85rem;
+      font-size: 0.76rem;
       font-weight: 700;
-      color: var(--text-secondary);
-      margin: 0 0 14px 0;
-      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin: 0 0 12px 0;
     }
 
     .stats-grid {
@@ -653,7 +757,7 @@
     }
 
     .stat-label {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--text-secondary);
       margin-bottom: 4px;
     }
@@ -662,10 +766,11 @@
       font-size: 1.25rem;
       font-weight: 700;
       color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
     }
 
     .stat-meta {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--text-muted);
       padding-top: 4px;
     }
@@ -681,11 +786,11 @@
 
     .seg-btn {
       height: 36px;
-      border-radius: 6px;
-      font-size: 0.85rem;
+      border-radius: 7px;
+      font-size: 0.84rem;
       font-weight: 600;
       color: var(--text-secondary);
-      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+      transition: background-color 0.15s ease, color 0.15s ease;
     }
 
     .seg-btn.active {
@@ -705,7 +810,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 12px;
+      padding: 12px 14px;
       background-color: var(--bg-app);
       border-radius: var(--radius-sm);
       cursor: pointer;
@@ -718,13 +823,13 @@
     }
 
     .action-row-title {
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 600;
       color: var(--text-primary);
     }
 
     .action-row-desc {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--text-secondary);
       margin-top: 2px;
     }
@@ -745,9 +850,9 @@
       max-width: var(--max-width);
       height: calc(var(--nav-height) + env(safe-area-inset-bottom));
       padding-bottom: env(safe-area-inset-bottom);
-      background-color: color-mix(in srgb, var(--bg-surface) 92%, transparent);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background-color: color-mix(in srgb, var(--bg-surface) 90%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-top: 1px solid var(--border-subtle);
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -816,8 +921,10 @@
     }
 
     .editor-header {
-      height: var(--header-height);
-      padding: 0 12px;
+      padding-top: env(safe-area-inset-top);
+      height: calc(var(--header-height) + env(safe-area-inset-top));
+      padding-left: 10px;
+      padding-right: 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -840,7 +947,7 @@
       display: flex;
       flex-direction: column;
       overflow-y: auto;
-      padding: 14px 18px 24px;
+      padding: 14px 18px calc(24px + env(safe-area-inset-bottom));
     }
 
     .editor-date-row {
@@ -856,13 +963,13 @@
       background-color: var(--bg-input);
       border-radius: var(--radius-sm);
       padding: 6px 10px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--text-secondary);
       outline: none;
     }
 
     .editor-char-count {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--text-muted);
       font-variant-numeric: tabular-nums;
     }
@@ -886,12 +993,12 @@
 
     .editor-textarea {
       flex: 1;
-      min-height: 240px;
+      min-height: 220px;
       width: 100%;
       border: none;
       background: transparent;
       font-size: 1rem;
-      line-height: 1.8;
+      line-height: 1.75;
       resize: none;
       outline: none;
       padding: 6px 0;
@@ -917,7 +1024,7 @@
     .editor-tag-pill {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
       padding: 4px 10px;
       border-radius: var(--radius-full);
       background-color: var(--bg-accent-soft);
@@ -936,7 +1043,7 @@
     .tag-input-row {
       display: flex;
       gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
 
     .tag-input {
@@ -950,6 +1057,10 @@
       outline: none;
     }
 
+    .tag-input:focus {
+      border-color: var(--text-accent);
+    }
+
     .tag-suggestions {
       display: flex;
       flex-wrap: wrap;
@@ -958,10 +1069,15 @@
 
     .tag-suggestion-chip {
       font-size: 0.78rem;
-      padding: 3px 10px;
+      padding: 4px 10px;
       border-radius: var(--radius-full);
       background-color: var(--bg-chip);
       color: var(--text-secondary);
+      transition: background-color 0.15s ease;
+    }
+
+    .tag-suggestion-chip:active {
+      background-color: var(--bg-surface-hover);
     }
 
     /* ==========================================================================
@@ -999,7 +1115,7 @@
     }
 
     .dialog-message {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: var(--text-secondary);
       margin: 0 0 20px 0;
       white-space: pre-line;
@@ -1020,7 +1136,7 @@
       color: #ffffff;
       padding: 10px 18px;
       border-radius: var(--radius-full);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 500;
       box-shadow: var(--shadow-md);
       z-index: 90;
@@ -1050,10 +1166,10 @@
   <div class="app-shell">
     <!-- Header -->
     <header class="app-header">
-      <h1 class="app-title" id="headerTitle">タイムライン</h1>
-      <button class="icon-btn" id="quickThemeBtn" aria-label="テーマ切替" title="ライト／ダーク切替">
+      <h1 class="app-title" id="headerTitle">Timeline</h1>
+      <button class="icon-btn" id="quickThemeBtn" aria-label="Toggle theme" title="Toggle Light / Dark">
         <svg id="themeIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          <circle cx="12" cy="12" r="5"></circle>
         </svg>
       </button>
     </header>
@@ -1063,13 +1179,13 @@
       <!-- 1. Timeline View -->
       <section id="view-timeline" class="view-section active">
         <div class="search-box">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
-          <input type="text" id="searchInput" class="search-input" placeholder="本文・タイトル・タグを検索...">
-          <button id="searchClearBtn" class="search-clear" aria-label="検索をクリア">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <input type="text" id="searchInput" class="search-input" placeholder="Search entries, titles, or tags...">
+          <button id="searchClearBtn" class="search-clear" aria-label="Clear search">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <line x1="18" y1="6" x2="6" y2="18"></line>
               <line x1="6" y1="6" x2="18" y2="18"></line>
             </svg>
@@ -1077,6 +1193,15 @@
         </div>
 
         <div id="filterBar" class="filter-bar"></div>
+
+        <!-- Inline Incremental Tag Search Drawer -->
+        <div id="tagDrawer" class="tag-drawer">
+          <div class="tag-drawer-input-wrap">
+            <input type="text" id="tagDrawerInput" class="tag-drawer-input" placeholder="Filter tags...">
+          </div>
+          <div id="tagDrawerList" class="tag-drawer-list"></div>
+        </div>
+
         <div id="onThisDayContainer"></div>
         <div id="timelineContainer"></div>
       </section>
@@ -1087,11 +1212,11 @@
           <div class="calendar-nav">
             <span id="calMonthLabel" class="calendar-month-label"></span>
             <div class="calendar-nav-group">
-              <button id="calTodayBtn" class="btn btn-secondary btn-sm">今月</button>
-              <button id="calPrevBtn" class="icon-btn" aria-label="前月">
+              <button id="calTodayBtn" class="btn btn-secondary btn-sm">Today</button>
+              <button id="calPrevBtn" class="icon-btn" aria-label="Previous month">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
               </button>
-              <button id="calNextBtn" class="icon-btn" aria-label="翌月">
+              <button id="calNextBtn" class="icon-btn" aria-label="Next month">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
               </button>
             </div>
@@ -1104,85 +1229,85 @@
       <!-- 3. Settings & Data Management View -->
       <section id="view-settings" class="view-section">
         <div class="settings-group">
-          <h2 class="settings-group-title">統計</h2>
+          <h2 class="settings-group-title">Overview</h2>
           <div class="stats-grid">
             <div class="stat-box">
-              <div class="stat-label">総記事数</div>
+              <div class="stat-label">Entries</div>
               <div class="stat-value" id="statCount">0</div>
             </div>
             <div class="stat-box">
-              <div class="stat-label">総文字数</div>
+              <div class="stat-label">Characters</div>
               <div class="stat-value" id="statChars">0</div>
             </div>
           </div>
-          <div class="stat-meta" id="statLastExport">最終エクスポート: 未実施</div>
+          <div class="stat-meta" id="statLastExport">Last export: Never</div>
         </div>
 
         <div class="settings-group">
-          <h2 class="settings-group-title">外観テーマ</h2>
+          <h2 class="settings-group-title">Appearance</h2>
           <div class="segmented-control" id="themeSegment">
-            <button class="seg-btn" data-theme-val="system">自動</button>
-            <button class="seg-btn" data-theme-val="light">ライト</button>
-            <button class="seg-btn" data-theme-val="dark">ダーク</button>
+            <button class="seg-btn" data-theme-val="system">System</button>
+            <button class="seg-btn" data-theme-val="light">Light</button>
+            <button class="seg-btn" data-theme-val="dark">Dark</button>
           </div>
         </div>
 
         <div class="settings-group">
-          <h2 class="settings-group-title">エクスポート（書き出し）</h2>
+          <h2 class="settings-group-title">Export</h2>
           <div class="action-list">
             <button class="action-row" id="exportJsonBtn">
               <div>
-                <div class="action-row-title">バックアップ用 JSON を書き出す</div>
-                <div class="action-row-desc">復元・移行用の完全なデータファイル（.json）</div>
+                <div class="action-row-title">Export JSON Backup</div>
+                <div class="action-row-desc">Full local backup for restore or migration (.json)</div>
               </div>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
             </button>
             <button class="action-row" id="exportMdBtn">
               <div>
-                <div class="action-row-title">閲覧・保管用 Markdown を書き出す</div>
-                <div class="action-row-desc">日付・曜日・タグを整形した単一ファイル（.md）</div>
+                <div class="action-row-title">Export Markdown Archive</div>
+                <div class="action-row-desc">Clean, readable single document (.md)</div>
               </div>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
             </button>
           </div>
         </div>
 
         <div class="settings-group">
-          <h2 class="settings-group-title">インポート（読み込み）</h2>
+          <h2 class="settings-group-title">Import</h2>
           <div class="action-list">
             <button class="action-row" id="importDayOneBtn">
               <div>
-                <div class="action-row-title">Day One JSON を読み込む</div>
-                <div class="action-row-desc">画像記法や不要なエスケープを自動整形して取り込み</div>
+                <div class="action-row-title">Import Day One JSON</div>
+                <div class="action-row-desc">Auto-cleans media links, escapes &amp; # headings</div>
               </div>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
             </button>
             <button class="action-row" id="importBackupBtn">
               <div>
-                <div class="action-row-title">本アプリのバックアップ JSON を読み込む</div>
-                <div class="action-row-desc">既存データとマージ復元（重複IDはスキップ）</div>
+                <div class="action-row-title">Restore JSON Backup</div>
+                <div class="action-row-desc">Merge entries from a Quiet Journal backup</div>
               </div>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
             </button>
           </div>
         </div>
 
         <div class="settings-group">
-          <h2 class="settings-group-title">データ管理</h2>
+          <h2 class="settings-group-title">Maintenance</h2>
           <div class="action-list">
             <button class="action-row" id="convertTitlesBtn">
               <div>
-                <div class="action-row-title">本文1行目の「# 」をタイトルへ一括変換</div>
-                <div class="action-row-desc">タイトルが空で本文が # 見出しで始まる日記を自動整理</div>
+                <div class="action-row-title">Convert leading '# ' to Title</div>
+                <div class="action-row-desc">Move first-line markdown headings into the title field</div>
               </div>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3"></path><path d="M9 20h6"></path><path d="M12 4v16"></path></svg>
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3"></path><path d="M9 20h6"></path><path d="M12 4v16"></path></svg>
             </button>
             <button class="action-row danger" id="clearAllBtn">
               <div>
-                <div class="action-row-title">すべてのデータを削除</div>
-                <div class="action-row-desc">このブラウザに保存された日記を完全に消去します</div>
+                <div class="action-row-title">Clear All Data</div>
+                <div class="action-row-desc">Permanently erase all entries stored in this browser</div>
               </div>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--text-danger)" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--text-danger)" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
             </button>
           </div>
         </div>
@@ -1190,7 +1315,7 @@
     </main>
 
     <!-- Floating Action Button -->
-    <button id="fabNewEntry" class="fab" aria-label="新しい日記を書く">
+    <button id="fabNewEntry" class="fab" aria-label="New Entry">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
         <line x1="12" y1="5" x2="12" y2="19"></line>
         <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -1198,9 +1323,9 @@
     </button>
 
     <!-- Bottom Navigation -->
-    <nav class="bottom-nav" aria-label="メインナビゲーション">
+    <nav class="bottom-nav" aria-label="Main navigation">
       <button class="nav-item active" data-view="timeline">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <line x1="8" y1="6" x2="21" y2="6"></line>
           <line x1="8" y1="12" x2="21" y2="12"></line>
           <line x1="8" y1="18" x2="21" y2="18"></line>
@@ -1208,57 +1333,57 @@
           <line x1="3" y1="12" x2="3.01" y2="12"></line>
           <line x1="3" y1="18" x2="3.01" y2="18"></line>
         </svg>
-        <span>タイムライン</span>
+        <span>Timeline</span>
       </button>
       <button class="nav-item" data-view="calendar">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
           <line x1="16" y1="2" x2="16" y2="6"></line>
           <line x1="8" y1="2" x2="8" y2="6"></line>
           <line x1="3" y1="10" x2="21" y2="10"></line>
         </svg>
-        <span>カレンダー</span>
+        <span>Calendar</span>
       </button>
       <button class="nav-item" data-view="settings">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="3"></circle>
           <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
         </svg>
-        <span>設定・管理</span>
+        <span>Settings</span>
       </button>
     </nav>
   </div>
 
   <!-- Fullscreen Editor Modal -->
-  <div id="editorModal" class="editor-modal" role="dialog" aria-modal="true" aria-label="日記の編集">
+  <div id="editorModal" class="editor-modal" role="dialog" aria-modal="true" aria-label="Edit Entry">
     <div class="editor-header">
-      <button id="editorCloseBtn" class="icon-btn" aria-label="閉じる">
+      <button id="editorCloseBtn" class="icon-btn" aria-label="Close">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
       </button>
       <div class="editor-header-actions">
-        <button id="editorStarBtn" class="icon-btn star-toggle" aria-label="お気に入り">
+        <button id="editorStarBtn" class="icon-btn star-toggle" aria-label="Star entry">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
         </button>
-        <button id="editorDeleteBtn" class="icon-btn" aria-label="削除" style="display: none; color: var(--text-danger);">
+        <button id="editorDeleteBtn" class="icon-btn" aria-label="Delete entry" style="display: none; color: var(--text-danger);">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
         </button>
-        <button id="editorSaveBtn" class="btn btn-primary btn-sm">保存</button>
+        <button id="editorSaveBtn" class="btn btn-primary btn-sm">Save</button>
       </div>
     </div>
 
     <div class="editor-body">
       <div class="editor-date-row">
         <input type="datetime-local" id="editorDatetime" class="editor-datetime">
-        <span id="editorCharCount" class="editor-char-count">0 文字</span>
+        <span id="editorCharCount" class="editor-char-count">0 chars</span>
       </div>
-      <input type="text" id="editorTitle" class="editor-title-input" placeholder="タイトル（任意）">
-      <textarea id="editorText" class="editor-textarea" placeholder="今日の出来事や思ったことを自由に書く..."></textarea>
+      <input type="text" id="editorTitle" class="editor-title-input" placeholder="Title (optional)">
+      <textarea id="editorText" class="editor-textarea" placeholder="Write your thoughts..."></textarea>
 
       <div class="editor-tags-section">
         <div id="editorTagList" class="editor-tag-list"></div>
         <div class="tag-input-row">
-          <input type="text" id="editorTagInput" class="tag-input" placeholder="タグを追加（Enterで確定）">
-          <button id="editorAddTagBtn" class="btn btn-secondary btn-sm">追加</button>
+          <input type="text" id="editorTagInput" class="tag-input" placeholder="Add or search tags..." autocomplete="off">
+          <button id="editorAddTagBtn" class="btn btn-secondary btn-sm">Add</button>
         </div>
         <div id="editorTagSuggestions" class="tag-suggestions"></div>
       </div>
@@ -1268,11 +1393,11 @@
   <!-- Custom Confirm Dialog -->
   <div id="confirmDialog" class="dialog-backdrop" role="dialog" aria-modal="true">
     <div class="dialog-box">
-      <h3 id="dialogTitle" class="dialog-title">確認</h3>
+      <h3 id="dialogTitle" class="dialog-title">Confirm</h3>
       <p id="dialogMessage" class="dialog-message"></p>
       <div class="dialog-actions">
-        <button id="dialogCancelBtn" class="btn btn-secondary btn-sm">キャンセル</button>
-        <button id="dialogConfirmBtn" class="btn btn-danger-solid btn-sm">実行</button>
+        <button id="dialogCancelBtn" class="btn btn-secondary btn-sm">Cancel</button>
+        <button id="dialogConfirmBtn" class="btn btn-danger-solid btn-sm">Confirm</button>
       </div>
     </div>
   </div>
@@ -1289,7 +1414,33 @@
       'use strict';
 
       /* ======================================================================
-         1. IndexedDB Wrapper
+         0. Inline PWA Manifest Injection (Standalone Fullscreen Mode)
+         ====================================================================== */
+      function injectManifest() {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0f1115"/><rect x="116" y="96" width="280" height="320" rx="36" fill="#181b21" stroke="#3b82f6" stroke-width="20"/><path d="M180 184h152M180 256h152M180 328h96" stroke="#f3f4f6" stroke-width="22" stroke-linecap="round"/></svg>`;
+        const iconUrl = `data:image/svg+xml,${encodeURIComponent(iconSvg)}`;
+        const startUrl = window.location.href.split('#')[0];
+        const manifest = {
+          name: 'Quiet Journal',
+          short_name: 'Journal',
+          start_url: startUrl,
+          display: 'standalone',
+          background_color: '#0f1115',
+          theme_color: '#0f1115',
+          icons: [
+            { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+            { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]
+        };
+        const manifestStr = JSON.stringify(manifest);
+        const link = document.getElementById('appManifest');
+        if (link) {
+          link.setAttribute('href', `data:application/manifest+json;charset=utf-8,${encodeURIComponent(manifestStr)}`);
+        }
+      }
+
+      /* ======================================================================
+         1. IndexedDB Wrapper (Preserves MinimalJournalDB for seamless upgrade)
          ====================================================================== */
       const DB_NAME = 'MinimalJournalDB';
       const DB_VERSION = 1;
@@ -1335,9 +1486,7 @@
         return new Promise((resolve, reject) => {
           const tx = db.transaction(STORE_NAME, 'readwrite');
           const store = tx.objectStore(STORE_NAME);
-          for (const entry of entries) {
-            store.put(entry);
-          }
+          for (const entry of entries) store.put(entry);
           tx.oncomplete = () => resolve();
           tx.onerror = () => reject(tx.error);
         });
@@ -1366,29 +1515,35 @@
       /* ======================================================================
          2. Application State
          ====================================================================== */
-      const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
+      const WEEKDAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const MONTHS_LONG = [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+      ];
+      const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
       const state = {
         entries: [],
         currentView: 'timeline',
         searchQuery: '',
         activeFilter: { type: 'all', value: null }, // 'all' | 'starred' | 'tag'
+        tagDrawerOpen: false,
+        tagDrawerQuery: '',
         calYear: new Date().getFullYear(),
         calMonth: new Date().getMonth(),
-        calSelectedDate: null, // 'YYYY-MM-DD'
+        calSelectedDate: null,
         editingId: null,
         editorStarred: false,
         editorTags: [],
-        themeMode: localStorage.getItem('mj_theme') || 'system'
+        editorTagQuery: '',
+        themeMode: localStorage.getItem('mj_theme') || 'dark'
       };
 
       /* ======================================================================
          3. Utility Functions
          ====================================================================== */
       function generateUUID() {
-        if (typeof crypto !== 'undefined' && crypto.randomUUID) {
-          return crypto.randomUUID();
-        }
+        if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID();
         return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
           const r = (Math.random() * 16) | 0;
           return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
@@ -1421,7 +1576,15 @@
           .replace(/'/g, '&#39;');
       }
 
-      function getAllUniqueTags() {
+      function highlightMatch(text, query) {
+        const safeText = escapeHtml(text);
+        if (!query) return safeText;
+        const safeQuery = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const regex = new RegExp(`(${safeQuery})`, 'gi');
+        return safeText.replace(regex, '<mark>$1</mark>');
+      }
+
+      function getTagsWithCounts() {
         const tagCounts = new Map();
         for (const e of state.entries) {
           for (const t of (e.tags || [])) {
@@ -1429,8 +1592,8 @@
           }
         }
         return Array.from(tagCounts.entries())
-          .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ja'))
-          .map(([tag]) => tag);
+          .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+          .map(([tag, count]) => ({ tag, count }));
       }
 
       let toastTimer = null;
@@ -1439,10 +1602,10 @@
         el.textContent = message;
         el.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
       }
 
-      function showConfirm({ title, message, confirmText = '実行', isDanger = true }) {
+      function showConfirm({ title, message, confirmText = 'Confirm', isDanger = true }) {
         return new Promise((resolve) => {
           const dialog = document.getElementById('confirmDialog');
           const titleEl = document.getElementById('dialogTitle');
@@ -1466,9 +1629,7 @@
 
           cancelBtn.onclick = () => cleanup(false);
           confirmBtn.onclick = () => cleanup(true);
-          dialog.onclick = (e) => {
-            if (e.target === dialog) cleanup(false);
-          };
+          dialog.onclick = (e) => { if (e.target === dialog) cleanup(false); };
         });
       }
 
@@ -1482,7 +1643,9 @@
         const isDark = mode === 'dark' || (mode === 'system' && mediaDark.matches);
         document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
 
-        // Update quick toggle icon
+        const metaTheme = document.getElementById('metaThemeColor');
+        if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0f1115' : '#f7f8fa');
+
         const icon = document.getElementById('themeIcon');
         if (isDark) {
           icon.innerHTML = '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>';
@@ -1490,7 +1653,6 @@
           icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
         }
 
-        // Update segmented control
         document.querySelectorAll('#themeSegment .seg-btn').forEach((btn) => {
           btn.classList.toggle('active', btn.dataset.themeVal === mode);
         });
@@ -1501,24 +1663,81 @@
       });
 
       /* ======================================================================
-         5. Rendering: Timeline
+         5. Rendering: Timeline & Incremental Tag Drawer
          ====================================================================== */
       function renderFilterBar() {
         const container = document.getElementById('filterBar');
-        const tags = getAllUniqueTags();
         const f = state.activeFilter;
+        const isTagActive = f.type === 'tag' && f.value;
 
         let html = `
-          <button class="chip ${f.type === 'all' ? 'active' : ''}" data-filter-type="all">すべて</button>
-          <button class="chip ${f.type === 'starred' ? 'active' : ''}" data-filter-type="starred">★ お気に入り</button>
+          <button class="chip ${f.type === 'all' ? 'active' : ''}" data-filter-type="all">All</button>
+          <button class="chip ${f.type === 'starred' ? 'active' : ''}" data-filter-type="starred">★ Starred</button>
+          <button class="chip ${state.tagDrawerOpen || isTagActive ? 'active' : ''}" id="toggleTagDrawerBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+            ${isTagActive ? `#${escapeHtml(f.value)}` : 'Tags'}
+          </button>
         `;
 
-        for (const tag of tags) {
-          const isActive = f.type === 'tag' && f.value === tag;
-          html += `<button class="chip ${isActive ? 'active' : ''}" data-filter-type="tag" data-filter-val="${escapeHtml(tag)}">#${escapeHtml(tag)}</button>`;
+        if (isTagActive) {
+          html += `
+            <button class="chip" id="clearTagFilterBtn" aria-label="Clear tag filter">
+              Clear
+              <span class="chip-close">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              </span>
+            </button>
+          `;
         }
 
         container.innerHTML = html;
+
+        document.getElementById('toggleTagDrawerBtn').addEventListener('click', () => {
+          state.tagDrawerOpen = !state.tagDrawerOpen;
+          renderTagDrawer();
+          renderFilterBar();
+          if (state.tagDrawerOpen) {
+            setTimeout(() => document.getElementById('tagDrawerInput').focus(), 40);
+          }
+        });
+
+        const clearBtn = document.getElementById('clearTagFilterBtn');
+        if (clearBtn) {
+          clearBtn.addEventListener('click', () => {
+            state.activeFilter = { type: 'all', value: null };
+            state.tagDrawerOpen = false;
+            renderTimeline();
+          });
+        }
+      }
+
+      function renderTagDrawer() {
+        const drawer = document.getElementById('tagDrawer');
+        drawer.classList.toggle('open', state.tagDrawerOpen);
+        if (!state.tagDrawerOpen) return;
+
+        const listEl = document.getElementById('tagDrawerList');
+        const q = state.tagDrawerQuery.trim().toLowerCase();
+        const allTags = getTagsWithCounts();
+        const filtered = q
+          ? allTags.filter((item) => item.tag.toLowerCase().includes(q))
+          : allTags;
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = `<div class="tag-drawer-empty">${allTags.length === 0 ? 'No tags yet.' : 'No matching tags.'}</div>`;
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(({ tag, count }) => {
+          const isActive = state.activeFilter.type === 'tag' && state.activeFilter.value === tag;
+          const labelHtml = isActive ? escapeHtml(tag) : highlightMatch(tag, q);
+          return `
+            <button class="tag-drawer-chip ${isActive ? 'active' : ''}" data-drawer-tag="${escapeHtml(tag)}">
+              <span>#${labelHtml}</span>
+              <span class="tag-drawer-count">${count}</span>
+            </button>
+          `;
+        }).join('');
       }
 
       function renderOnThisDay() {
@@ -1543,14 +1762,14 @@
           return;
         }
 
-        let itemsHtml = matches.map((e) => {
+        const itemsHtml = matches.map((e) => {
           const d = new Date(e.createdAt);
           const yearsAgo = tYear - d.getFullYear();
           const preview = e.title ? `${e.title} — ${e.text}` : e.text;
           return `
             <div class="on-this-day-item" data-entry-id="${escapeHtml(e.id)}">
-              <div class="on-this-day-year">${d.getFullYear()}年（${yearsAgo}年前の今日）</div>
-              <div class="on-this-day-preview">${escapeHtml(preview || '（本文なし）')}</div>
+              <div class="on-this-day-year">${d.getFullYear()} (${yearsAgo} ${yearsAgo === 1 ? 'year' : 'years'} ago)</div>
+              <div class="on-this-day-preview">${escapeHtml(preview || '(No content)')}</div>
             </div>
           `;
         }).join('');
@@ -1558,8 +1777,8 @@
         container.innerHTML = `
           <div class="on-this-day">
             <div class="on-this-day-header">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-              過去の今日（${tMonth + 1}月${tDate}日）
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+              On This Day · ${MONTHS_SHORT[tMonth]} ${tDate}
             </div>
             ${itemsHtml}
           </div>
@@ -1572,7 +1791,7 @@
         const wd = d.getDay();
         const wdClass = wd === 0 ? 'sun' : wd === 6 ? 'sat' : '';
         const starHtml = entry.starred
-          ? `<span class="entry-star" aria-label="お気に入り"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></span>`
+          ? `<span class="entry-star" aria-label="Starred"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></span>`
           : '';
         const titleHtml = entry.title ? `<h3 class="entry-title">${escapeHtml(entry.title)}</h3>` : '';
         const tagsHtml = (entry.tags && entry.tags.length > 0)
@@ -1583,7 +1802,7 @@
           <article class="entry-card" data-entry-id="${escapeHtml(entry.id)}">
             <div class="entry-date-col">
               <div class="entry-day">${day}</div>
-              <div class="entry-weekday ${wdClass}">${WEEKDAYS[wd]}</div>
+              <div class="entry-weekday ${wdClass}">${WEEKDAYS_SHORT[wd]}</div>
             </div>
             <div class="entry-body-col">
               <div class="entry-meta-top">
@@ -1600,22 +1819,22 @@
 
       function renderTimeline() {
         renderFilterBar();
+        renderTagDrawer();
         renderOnThisDay();
 
         const container = document.getElementById('timelineContainer');
 
-        // Initial empty state (no entries at all)
         if (state.entries.length === 0) {
           container.innerHTML = `
             <div class="empty-state">
               <div class="empty-icon">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
               </div>
-              <h2 class="empty-title">まだ日記がありません</h2>
-              <p class="empty-desc">このアプリのデータはすべてあなたの端末内だけに保存されます。最初の1件を書くか、Day OneのJSONを読み込んで始められます。</p>
+              <h2 class="empty-title">No entries yet</h2>
+              <p class="empty-desc">Everything stays private and local on your device. Start writing or import your Day One JSON.</p>
               <div class="empty-actions">
-                <button class="btn btn-primary" id="emptyNewBtn">最初の1件を書く</button>
-                <button class="btn btn-secondary" id="emptyImportBtn">Day One JSON を読み込む</button>
+                <button class="btn btn-primary" id="emptyNewBtn">Write First Entry</button>
+                <button class="btn btn-secondary" id="emptyImportBtn">Import Day One JSON</button>
               </div>
             </div>
           `;
@@ -1624,7 +1843,6 @@
           return;
         }
 
-        // Filter entries
         const q = state.searchQuery.trim().toLowerCase();
         const filtered = state.entries.filter((e) => {
           if (state.activeFilter.type === 'starred' && !e.starred) return false;
@@ -1641,19 +1859,18 @@
         if (filtered.length === 0) {
           container.innerHTML = `
             <div class="empty-state">
-              <h2 class="empty-title">一致する日記が見つかりません</h2>
-              <p class="empty-desc">検索キーワードやフィルター条件を変更してみてください。</p>
+              <h2 class="empty-title">No matching entries</h2>
+              <p class="empty-desc">Try adjusting your search query or active filters.</p>
             </div>
           `;
           return;
         }
 
-        // Group by YYYY年M月
         let html = '';
         let currentMonthKey = '';
         for (const entry of filtered) {
           const d = new Date(entry.createdAt);
-          const monthKey = `${d.getFullYear()}年${d.getMonth() + 1}月`;
+          const monthKey = `${MONTHS_LONG[d.getMonth()]} ${d.getFullYear()}`;
           if (monthKey !== currentMonthKey) {
             currentMonthKey = monthKey;
             html += `<h2 class="month-heading">${monthKey}</h2>`;
@@ -1670,9 +1887,8 @@
       function renderCalendar() {
         const year = state.calYear;
         const month = state.calMonth;
-        document.getElementById('calMonthLabel').textContent = `${year}年${month + 1}月`;
+        document.getElementById('calMonthLabel').textContent = `${MONTHS_LONG[month]} ${year}`;
 
-        // Map dates that have entries
         const entryDates = new Set();
         for (const e of state.entries) {
           entryDates.add(toDateKey(new Date(e.createdAt)));
@@ -1682,7 +1898,7 @@
         const firstDay = new Date(year, month, 1).getDay();
         const daysInMonth = new Date(year, month + 1, 0).getDate();
 
-        let html = WEEKDAYS.map((w, i) => {
+        let html = WEEKDAYS_SHORT.map((w, i) => {
           const cls = i === 0 ? 'sun' : i === 6 ? 'sat' : '';
           return `<div class="cal-weekday ${cls}">${w}</div>`;
         }).join('');
@@ -1715,17 +1931,17 @@
       function renderCalendarDayEntries() {
         const container = document.getElementById('calendarDayEntries');
         if (!state.calSelectedDate) {
-          container.innerHTML = `<p style="text-align:center;color:var(--text-muted);font-size:0.88rem;margin-top:16px;">日付をタップすると、その日の日記が表示されます</p>`;
+          container.innerHTML = `<p style="text-align:center;color:var(--text-muted);font-size:0.86rem;margin-top:16px;">Tap a date to view entries.</p>`;
           return;
         }
 
         const [y, m, d] = state.calSelectedDate.split('-').map(Number);
-        const wd = WEEKDAYS[new Date(y, m - 1, d).getDay()];
+        const wd = WEEKDAYS_SHORT[new Date(y, m - 1, d).getDay()];
         const matches = state.entries.filter((e) => toDateKey(new Date(e.createdAt)) === state.calSelectedDate);
 
-        let html = `<h3 class="cal-selected-heading">${y}年${m}月${d}日（${wd}） — ${matches.length}件</h3>`;
+        let html = `<h3 class="cal-selected-heading">${wd}, ${MONTHS_SHORT[m - 1]} ${d}, ${y} · ${matches.length} ${matches.length === 1 ? 'entry' : 'entries'}</h3>`;
         if (matches.length === 0) {
-          html += `<p style="color:var(--text-muted);font-size:0.88rem;margin-left:4px;">この日の日記はありません。</p>`;
+          html += `<p style="color:var(--text-muted);font-size:0.86rem;margin-left:4px;">No entries on this day.</p>`;
         } else {
           html += matches.map(buildEntryCardHtml).join('');
         }
@@ -1738,17 +1954,17 @@
       function renderSettings() {
         const count = state.entries.length;
         const chars = state.entries.reduce((sum, e) => sum + (e.text || '').length + (e.title || '').length, 0);
-        document.getElementById('statCount').textContent = count.toLocaleString('ja-JP');
-        document.getElementById('statChars').textContent = chars.toLocaleString('ja-JP');
+        document.getElementById('statCount').textContent = count.toLocaleString('en-US');
+        document.getElementById('statChars').textContent = chars.toLocaleString('en-US');
 
         const lastExport = localStorage.getItem('mj_last_export');
         document.getElementById('statLastExport').textContent = lastExport
-          ? `最終エクスポート: ${lastExport}`
-          : '最終エクスポート: 未実施';
+          ? `Last export: ${lastExport}`
+          : 'Last export: Never';
       }
 
       /* ======================================================================
-         8. Editor Modal Logic
+         8. Editor Modal & Incremental Tag Search Logic
          ====================================================================== */
       function openEditor(entryId) {
         const modal = document.getElementById('editorModal');
@@ -1756,6 +1972,10 @@
         const dtInput = document.getElementById('editorDatetime');
         const titleInput = document.getElementById('editorTitle');
         const textInput = document.getElementById('editorText');
+        const tagInput = document.getElementById('editorTagInput');
+
+        state.editorTagQuery = '';
+        tagInput.value = '';
 
         if (entryId) {
           const entry = state.entries.find((e) => e.id === entryId);
@@ -1793,13 +2013,12 @@
       function updateEditorStarUI() {
         const btn = document.getElementById('editorStarBtn');
         btn.classList.toggle('active', state.editorStarred);
-        const svg = btn.querySelector('svg');
-        svg.setAttribute('fill', state.editorStarred ? 'currentColor' : 'none');
+        btn.querySelector('svg').setAttribute('fill', state.editorStarred ? 'currentColor' : 'none');
       }
 
       function updateEditorCharCount() {
         const len = document.getElementById('editorText').value.length;
-        document.getElementById('editorCharCount').textContent = `${len.toLocaleString('ja-JP')} 文字`;
+        document.getElementById('editorCharCount').textContent = `${len.toLocaleString('en-US')} chars`;
       }
 
       function renderEditorTags() {
@@ -1807,16 +2026,25 @@
         listEl.innerHTML = state.editorTags.map((tag) => `
           <span class="editor-tag-pill">
             #${escapeHtml(tag)}
-            <button type="button" data-remove-tag="${escapeHtml(tag)}" aria-label="タグ削除">
+            <button type="button" data-remove-tag="${escapeHtml(tag)}" aria-label="Remove tag">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
             </button>
           </span>
         `).join('');
 
-        const existingTags = getAllUniqueTags().filter((t) => !state.editorTags.includes(t)).slice(0, 12);
+        // Incremental search across existing tags
+        const q = state.editorTagQuery.trim().replace(/^#+/, '').toLowerCase();
+        const availableTags = getTagsWithCounts()
+          .map((item) => item.tag)
+          .filter((t) => !state.editorTags.includes(t));
+
+        const matchedTags = q
+          ? availableTags.filter((t) => t.toLowerCase().includes(q)).slice(0, 15)
+          : availableTags.slice(0, 12);
+
         const sugEl = document.getElementById('editorTagSuggestions');
-        sugEl.innerHTML = existingTags.map((tag) => `
-          <button type="button" class="tag-suggestion-chip" data-add-tag="${escapeHtml(tag)}">+ ${escapeHtml(tag)}</button>
+        sugEl.innerHTML = matchedTags.map((tag) => `
+          <button type="button" class="tag-suggestion-chip" data-add-tag="${escapeHtml(tag)}">+ ${highlightMatch(tag, q)}</button>
         `).join('');
       }
 
@@ -1825,8 +2053,10 @@
         if (!tag) return;
         if (!state.editorTags.includes(tag)) {
           state.editorTags.push(tag);
-          renderEditorTags();
         }
+        state.editorTagQuery = '';
+        document.getElementById('editorTagInput').value = '';
+        renderEditorTags();
       }
 
       async function saveCurrentEntry() {
@@ -1835,7 +2065,7 @@
         const text = document.getElementById('editorText').value.trim();
 
         if (!title && !text) {
-          showToast('本文またはタイトルを入力してください');
+          showToast('Please enter a title or body');
           return;
         }
 
@@ -1856,19 +2086,19 @@
           await dbPut(entry);
           await reloadEntries();
           closeEditor();
-          showToast(state.editingId ? '日記を更新しました' : '日記を保存しました');
+          showToast(state.editingId ? 'Entry updated' : 'Entry saved');
         } catch (err) {
           console.error(err);
-          showToast('保存に失敗しました');
+          showToast('Failed to save entry');
         }
       }
 
       async function deleteCurrentEntry() {
         if (!state.editingId) return;
         const ok = await showConfirm({
-          title: '日記を削除しますか？',
-          message: 'この操作は取り消せません。',
-          confirmText: '削除する',
+          title: 'Delete Entry?',
+          message: 'This action cannot be undone.',
+          confirmText: 'Delete',
           isDanger: true
         });
         if (!ok) return;
@@ -1877,10 +2107,10 @@
           await dbDelete(state.editingId);
           await reloadEntries();
           closeEditor();
-          showToast('日記を削除しました');
+          showToast('Entry deleted');
         } catch (err) {
           console.error(err);
-          showToast('削除に失敗しました');
+          showToast('Failed to delete entry');
         }
       }
 
@@ -1899,7 +2129,7 @@
         URL.revokeObjectURL(url);
 
         const now = new Date();
-        const stamp = `${now.getFullYear()}/${pad2(now.getMonth() + 1)}/${pad2(now.getDate())} ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+        const stamp = `${MONTHS_SHORT[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()} ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
         localStorage.setItem('mj_last_export', stamp);
         renderSettings();
       }
@@ -1911,36 +2141,36 @@
 
       function exportAsJson() {
         if (state.entries.length === 0) {
-          showToast('書き出す日記がありません');
+          showToast('No entries to export');
           return;
         }
         const payload = {
-          app: 'MinimalJournal',
+          app: 'QuietJournal',
           version: 1,
           exportedAt: new Date().toISOString(),
           entries: state.entries
         };
         downloadFile(
           JSON.stringify(payload, null, 2),
-          `journal-backup-${getTimestampForFilename()}.json`,
+          `quiet-journal-backup-${getTimestampForFilename()}.json`,
           'application/json'
         );
-        showToast(`${state.entries.length}件をJSONで書き出しました`);
+        showToast(`Exported ${state.entries.length} entries as JSON`);
       }
 
       function exportAsMarkdown() {
         if (state.entries.length === 0) {
-          showToast('書き出す日記がありません');
+          showToast('No entries to export');
           return;
         }
-        const lines = ['# 日記アーカイブ\n'];
+        const lines = ['# Quiet Journal Archive\n'];
         for (const e of state.entries) {
           const d = new Date(e.createdAt);
-          const dateStr = `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日（${WEEKDAYS[d.getDay()]}） ${formatTime(d)}`;
+          const dateStr = `${WEEKDAYS_SHORT[d.getDay()]}, ${MONTHS_SHORT[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()} ${formatTime(d)}`;
           lines.push(`## ${dateStr}${e.starred ? ' ★' : ''}`);
           if (e.title) lines.push(`### ${e.title}`);
           if (e.tags && e.tags.length > 0) {
-            lines.push(`タグ: ${e.tags.map((t) => `#${t}`).join(' ')}`);
+            lines.push(`Tags: ${e.tags.map((t) => `#${t}`).join(' ')}`);
           }
           lines.push('');
           lines.push(e.text || '');
@@ -1948,27 +2178,21 @@
         }
         downloadFile(
           lines.join('\n'),
-          `journal-export-${getTimestampForFilename()}.md`,
+          `quiet-journal-${getTimestampForFilename()}.md`,
           'text/markdown;charset=utf-8'
         );
-        showToast(`${state.entries.length}件をMarkdownで書き出しました`);
+        showToast(`Exported ${state.entries.length} entries as Markdown`);
       }
 
-      // Clean Day One specific markdown syntax & escapes
       function cleanDayOneText(rawText) {
         if (!rawText) return '';
-        let cleaned = rawText
-          // Remove Day One moment image/video/audio markdown links
+        return rawText
           .replace(/!\[[^\]]*\]\(dayone-moment:\/\/[^\)]+\)/gi, '')
-          // Unescape common Day One backslash escapes
           .replace(/\\([.\-!()[\]_*#+\\])/g, '$1')
-          // Normalize excessive blank lines left by removed images
           .replace(/\n{3,}/g, '\n\n')
           .trim();
-        return cleaned;
       }
 
-      // Extract leading Markdown heading (# Title) into title field
       function extractHeadingTitle(rawText) {
         if (!rawText) return { title: '', text: '' };
         const lines = rawText.replace(/\r\n/g, '\n').split('\n');
@@ -1982,15 +2206,11 @@
         if (firstNonEmptyIdx === -1) return { title: '', text: '' };
 
         const match = lines[firstNonEmptyIdx].trim().match(/^#+\s+(.+)$/);
-        if (!match) {
-          return { title: '', text: rawText };
-        }
+        if (!match) return { title: '', text: rawText };
 
         const title = match[1].trim();
         let nextIdx = firstNonEmptyIdx + 1;
-        while (nextIdx < lines.length && lines[nextIdx].trim() === '') {
-          nextIdx++;
-        }
+        while (nextIdx < lines.length && lines[nextIdx].trim() === '') nextIdx++;
         const remainingText = lines.slice(nextIdx).join('\n').trim();
         return { title, text: remainingText };
       }
@@ -2000,7 +2220,7 @@
           const text = await file.text();
           const data = JSON.parse(text);
           if (!data || !Array.isArray(data.entries)) {
-            showToast('Day One形式のJSONではありません');
+            showToast('Invalid Day One JSON format');
             return;
           }
 
@@ -2037,10 +2257,10 @@
             await reloadEntries();
           }
 
-          showToast(`${toInsert.length}件を取り込みました${skipped > 0 ? `（重複${skipped}件スキップ）` : ''}`);
+          showToast(`Imported ${toInsert.length} entries${skipped > 0 ? ` (${skipped} skipped)` : ''}`);
         } catch (err) {
           console.error(err);
-          showToast('JSONの読み込みに失敗しました');
+          showToast('Failed to read JSON file');
         }
       }
 
@@ -2050,7 +2270,7 @@
           const data = JSON.parse(text);
           const list = Array.isArray(data) ? data : (Array.isArray(data.entries) ? data.entries : null);
           if (!list) {
-            showToast('バックアップJSONの形式が正しくありません');
+            showToast('Invalid backup JSON format');
             return;
           }
 
@@ -2081,10 +2301,10 @@
             await reloadEntries();
           }
 
-          showToast(`${toInsert.length}件を復元しました${skipped > 0 ? `（重複${skipped}件スキップ）` : ''}`);
+          showToast(`Restored ${toInsert.length} entries${skipped > 0 ? ` (${skipped} skipped)` : ''}`);
         } catch (err) {
           console.error(err);
-          showToast('バックアップの読み込みに失敗しました');
+          showToast('Failed to restore backup');
         }
       }
 
@@ -2092,9 +2312,9 @@
          10. Navigation & Data Reload
          ====================================================================== */
       const VIEW_TITLES = {
-        timeline: 'タイムライン',
-        calendar: 'カレンダー',
-        settings: '設定・管理'
+        timeline: 'Timeline',
+        calendar: 'Calendar',
+        settings: 'Settings'
       };
 
       function switchView(viewName) {
@@ -2108,7 +2328,6 @@
           btn.classList.toggle('active', btn.dataset.view === viewName);
         });
 
-        // Hide FAB on settings screen
         document.getElementById('fabNewEntry').style.display = viewName === 'settings' ? 'none' : 'flex';
 
         if (viewName === 'timeline') renderTimeline();
@@ -2129,12 +2348,10 @@
          11. Event Listeners & Initialization
          ====================================================================== */
       function bindEvents() {
-        // Bottom Nav
         document.querySelectorAll('.nav-item').forEach((btn) => {
           btn.addEventListener('click', () => switchView(btn.dataset.view));
         });
 
-        // Quick Theme Toggle
         document.getElementById('quickThemeBtn').addEventListener('click', () => {
           const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
           state.themeMode = isDark ? 'light' : 'dark';
@@ -2142,7 +2359,6 @@
           applyTheme();
         });
 
-        // Settings Theme Segment
         document.querySelectorAll('#themeSegment .seg-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             state.themeMode = btn.dataset.themeVal;
@@ -2151,7 +2367,7 @@
           });
         });
 
-        // Search
+        // Main Search
         const searchInput = document.getElementById('searchInput');
         const searchClear = document.getElementById('searchClearBtn');
         searchInput.addEventListener('input', (e) => {
@@ -2166,17 +2382,37 @@
           renderTimeline();
         });
 
-        // Filter Chips (Event Delegation)
+        // Filter Bar (All / Starred)
         document.getElementById('filterBar').addEventListener('click', (e) => {
-          const btn = e.target.closest('.chip');
+          const btn = e.target.closest('[data-filter-type]');
           if (!btn) return;
           const type = btn.dataset.filterType;
-          const value = btn.dataset.filterVal || null;
-          state.activeFilter = { type, value };
+          state.activeFilter = { type, value: null };
+          state.tagDrawerOpen = false;
           renderTimeline();
         });
 
-        // Open Entry on Card Click (Timeline, On This Day, Calendar)
+        // Timeline Tag Drawer Incremental Search
+        document.getElementById('tagDrawerInput').addEventListener('input', (e) => {
+          state.tagDrawerQuery = e.target.value;
+          renderTagDrawer();
+        });
+        document.getElementById('tagDrawerList').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-drawer-tag]');
+          if (!btn) return;
+          const tag = btn.dataset.drawerTag;
+          if (state.activeFilter.type === 'tag' && state.activeFilter.value === tag) {
+            state.activeFilter = { type: 'all', value: null };
+          } else {
+            state.activeFilter = { type: 'tag', value: tag };
+          }
+          state.tagDrawerOpen = false;
+          state.tagDrawerQuery = '';
+          document.getElementById('tagDrawerInput').value = '';
+          renderTimeline();
+        });
+
+        // Card Click
         const handleCardClick = (e) => {
           const card = e.target.closest('[data-entry-id]');
           if (card) openEditor(card.dataset.entryId);
@@ -2221,17 +2457,19 @@
         });
         document.getElementById('editorText').addEventListener('input', updateEditorCharCount);
 
-        // Editor Tags
+        // Editor Tags + Incremental Search
         const tagInput = document.getElementById('editorTagInput');
+        tagInput.addEventListener('input', (e) => {
+          state.editorTagQuery = e.target.value;
+          renderEditorTags();
+        });
         document.getElementById('editorAddTagBtn').addEventListener('click', () => {
           addTagToEditor(tagInput.value);
-          tagInput.value = '';
         });
         tagInput.addEventListener('keydown', (e) => {
           if (e.key === 'Enter' && !e.isComposing) {
             e.preventDefault();
             addTagToEditor(tagInput.value);
-            tagInput.value = '';
           }
         });
         document.getElementById('editorTagList').addEventListener('click', (e) => {
@@ -2283,57 +2521,58 @@
           }
 
           if (toUpdate.length === 0) {
-            showToast('変換対象の日記はありませんでした');
+            showToast('No entries needed conversion');
             return;
           }
 
           try {
             await dbBulkPut(toUpdate);
             await reloadEntries();
-            showToast(`${toUpdate.length}件の日記のタイトルを整理しました`);
+            showToast(`Converted titles for ${toUpdate.length} entries`);
           } catch (err) {
             console.error(err);
-            showToast('タイトルの一括変換に失敗しました');
+            showToast('Failed to convert titles');
           }
         });
 
-        // Clear All Data (Double Confirm)
+        // Clear All Data
         document.getElementById('clearAllBtn').addEventListener('click', async () => {
           if (state.entries.length === 0) {
-            showToast('削除するデータがありません');
+            showToast('No data to clear');
             return;
           }
           const step1 = await showConfirm({
-            title: '全データを削除しますか？',
-            message: `保存されている ${state.entries.length} 件の日記がすべて消去されます。\n事前にJSONエクスポートしておくことをおすすめします。`,
-            confirmText: '次へ進む',
+            title: 'Clear All Data?',
+            message: `This will permanently delete all ${state.entries.length} entries.\nExport a JSON backup first if you want to keep a copy.`,
+            confirmText: 'Continue',
             isDanger: true
           });
           if (!step1) return;
 
           const step2 = await showConfirm({
-            title: '最終確認',
-            message: '本当によろしいですか？この操作は元に戻せません。',
-            confirmText: '完全に削除する',
+            title: 'Final Confirmation',
+            message: 'Are you sure? This action cannot be undone.',
+            confirmText: 'Delete Everything',
             isDanger: true
           });
           if (!step2) return;
 
           await dbClear();
           await reloadEntries();
-          showToast('すべてのデータを削除しました');
+          showToast('All data cleared');
         });
       }
 
       async function init() {
+        injectManifest();
         applyTheme();
         bindEvents();
         state.calSelectedDate = toDateKey(new Date());
         try {
           await reloadEntries();
         } catch (err) {
-          console.error('IndexedDB初期化エラー:', err);
-          showToast('データベースの読み込みに失敗しました');
+          console.error('IndexedDB init error:', err);
+          showToast('Failed to load database');
         }
       }
 
