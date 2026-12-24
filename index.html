@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
@@ -9,14 +10,14 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Journal">
+  <meta name="apple-mobile-web-app-title" content="Quiet Journal">
   <meta name="theme-color" id="metaThemeColor" content="#0f1115">
 
   <!-- Inline SVG App Icon -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f1115'/%3E%3Crect x='116' y='96' width='280' height='320' rx='36' fill='%23181b21' stroke='%233b82f6' stroke-width='20'/%3E%3Cpath d='M180 184h152M180 256h152M180 328h96' stroke='%23f3f4f6' stroke-width='22' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f1115'/%3E%3Crect x='116' y='96' width='280' height='320' rx='36' fill='%23181b21' stroke='%233b82f6' stroke-width='20'/%3E%3Cpath d='M180 184h152M180 256h152M180 328h96' stroke='%23f3f4f6' stroke-width='22' stroke-linecap='round'/%3E%3C/svg%3E">
 
-  <!-- Inline Web App Manifest for Standalone (No URL Bar) -->
+  <!-- Dynamically Injected Web App Manifest -->
   <link rel="manifest" id="appManifest">
 
   <style>
@@ -31,8 +32,8 @@
       --bg-chip: #ebedf2;
       --bg-chip-active: #2563eb;
       --bg-accent-soft: rgba(37, 99, 235, 0.1);
-      --bg-danger-soft: rgba(220, 38, 38, 0.1);
-      --bg-overlay: rgba(15, 23, 42, 0.5);
+      --bg-danger-soft: rgba(220, 38, 38, 0.12);
+      --bg-overlay: rgba(15, 23, 42, 0.55);
 
       --text-primary: #111827;
       --text-secondary: #4b5563;
@@ -69,7 +70,7 @@
       --bg-chip: #222732;
       --bg-chip-active: #3b82f6;
       --bg-accent-soft: rgba(59, 130, 246, 0.16);
-      --bg-danger-soft: rgba(239, 68, 68, 0.14);
+      --bg-danger-soft: rgba(239, 68, 68, 0.15);
       --bg-overlay: rgba(0, 0, 0, 0.72);
 
       --text-primary: #f3f4f6;
@@ -89,7 +90,7 @@
     }
 
     /* ==========================================================================
-       2. Reset & Base Styles
+       2. Reset & Base Styles (Native Document Flow for Smooth Mobile Scroll)
        ========================================================================== */
     *, *::before, *::after {
       box-sizing: border-box;
@@ -127,14 +128,19 @@
       font-weight: 700;
     }
 
-    /* ==========================================================================
-       3. Layout Shell & Safe Areas
-       ========================================================================== */
-    .app-shell {
-      max-width: var(--max-width);
-      margin: 0 auto;
-      min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      backgr
+    /* Global Error Banner */
+    .error-banner {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      background-color: var(--text-danger);
+      color: #ffffff;
+      padding: 10px 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .error-banner.visible {
+      display:
