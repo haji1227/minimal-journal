@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
@@ -996,6 +997,18 @@
       gap: 6px;
     }
 
+    .editor-save-status {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-right: 4px;
+      white-space: nowrap;
+      transition: color 0.15s ease;
+    }
+
+    .editor-save-status.saved {
+      color: var(--text-accent);
+    }
+
     .star-toggle.active {
       color: var(--text-star);
     }
@@ -1390,13 +1403,14 @@
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
       </button>
       <div class="editor-header-actions">
+        <span class="editor-save-status" id="editorSaveStatus"></span>
         <button type="button" class="icon-btn star-toggle" id="editorStarBtn" aria-label="Toggle Star">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
         </button>
         <button type="button" class="icon-btn" id="editorDeleteBtn" aria-label="Delete" style="color: var(--text-danger);">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
         </button>
-        <button type="button" class="btn btn-primary btn-sm" id="editorSaveBtn">Save</button>
+        <button type="button" class="btn btn-primary btn-sm" id="editorSaveBtn">Done</button>
       </div>
     </div>
 
@@ -1504,6 +1518,9 @@
         calMonth: new Date().getMonth(),
         calSelectedDate: null,
         editingId: null,
+        isEditorOpen: false,
+        editorDirty: false,
+        autoSaveTimer: null,
         editorStarred: false,
         editorTags: [],
         editorTagQuery: '',
@@ -1511,14 +1528,133 @@
       };
 
       /* ======================================================================
-         3. Utility Functions
+         9. Fullscreen Editor Modal & Real-Time Auto-Save
          ====================================================================== */
-      function generateUUID() {
-        if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID();
-        return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-          const r = (Math.random() * 16) | 0;
-          return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
-        });
+      function setSaveStatus(text, isSaved = false) {
+        const el = document.getElementById('editorSaveStatus');
+        if (!el) return;
+        el.textContent = text;
+        el.classList.toggle('saved', isSaved);
+      }
+
+      async function performAutoSave() {
+        clearTimeout(state.autoSaveTimer);
+        state.autoSaveTimer = null;
+
+        if (!state.isEditorOpen) return false;
+
+        const dtVal = document.getElementById('editorDatetime').value;
+        const title = document.getElementById('editorTitle').value.trim();
+        const body = document.getElementById('editorText').value.trim();
+
+        // Do not create a blank entry until user actually types content or adds a tag
+        if (!state.editingId && !title && !body && state.editorTags.length === 0) {
+          state.editorDirty = false;
+          setSaveStatus('');
+          return false;
+        }
+
+        setSaveStatus('Saving...');
+
+        const createdAt = dtVal ? new Date(dtVal).toISOString() : new Date().toISOString();
+        const id = state.editingId || generateUUID();
+        const entry = {
+          id,
+          title,
+          body,
+          tags: [...state.editorTags],
+          starred: state.editorStarred,
+          createdAt,
+          updatedAt: new Date().toISOString()
+        };
+
+        try {
+          await dbPut(entry);
+          state.editingId = id;
+          state.editorDirty = false;
+          document.getElementById('editorDeleteBtn').style.display = 'inline-flex';
+          setSaveStatus('Saved ✓', true);
+
+          // Keep in-memory entries synced without interrupting typing
+          const idx = state.entries.findIndex((e) => e.id === id);
+          if (idx >= 0) {
+            state.entries[idx] = entry;
+          } else {
+            state.entries.push(entry);
+          }
+          state.entries.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+          return true;
+        } catch (err) {
+          console.error('Auto-save failed:', err);
+          setSaveStatus('Save failed');
+          return false;
+        }
+      }
+
+      function scheduleAutoSave() {
+        if (!state.isEditorOpen) return;
+        state.editorDirty = true;
+        setSaveStatus('Typing...');
+        clearTimeout(state.autoSaveTimer);
+        state.autoSaveTimer = setTimeout(() => {
+          performAutoSave();
+        }, 800);
+      }
+
+      function openEditor(entryId, presetIso = null) {
+        const modal = document.getElementById('editorModal');
+        const dtInput = document.getElementById('editorDatetime');
+        const titleInput = document.getElementById('editorTitle');
+        const textInput = document.getElementById('editorText');
+        const deleteBtn = document.getElementById('editorDeleteBtn');
+
+        clearTimeout(state.autoSaveTimer);
+        state.autoSaveTimer = null;
+        state.editingId = entryId || null;
+        state.isEditorOpen = true;
+        state.editorDirty = false;
+        state.editorTagQuery = '';
+        document.getElementById('editorTagInput').value = '';
+
+        if (entryId) {
+          const existing = state.entries.find((e) => e.id === entryId);
+          if (!existing) return;
+          dtInput.value = toDatetimeLocalValue(existing.createdAt);
+          titleInput.value = existing.title || '';
+          textInput.value = getEntryBody(existing);
+          state.editorStarred = !!existing.starred;
+          state.editorTags = Array.isArray(existing.tags) ? [...existing.tags] : [];
+          deleteBtn.style.display = 'inline-flex';
+          setSaveStatus('Saved ✓', true);
+        } else {
+          dtInput.value = toDatetimeLocalValue(presetIso || new Date().toISOString());
+          titleInput.value = '';
+          textInput.value = '';
+          state.editorStarred = false;
+          state.editorTags = [];
+          deleteBtn.style.display = 'none';
+          setSaveStatus('');
+        }
+
+        updateEditorStarUI();
+        updateEditorCharCount();
+        renderEditorTags();
+        document.body.style.overflow = 'hidden';
+        modal.classList.add('open');
+
+        if (!entryId) {
+          setTimeout(() => textInput.focus(), 80);
+        }
+      }
+
+      async function closeEditor() {
+        if (state.editorDirty || state.autoSaveTimer) {
+          await performAutoSave();
+        }
+        state.isEditorOpen = false;
+        document.getElementById('editorModal').classList.remove('open');
+        document.body.style.overflow = '';
+        await reloadEntries();
       }
 
       function pad2(n) {
@@ -2346,6 +2482,7 @@
         if (!tag) return;
         if (!state.editorTags.includes(tag)) {
           state.editorTags.push(tag);
+          scheduleAutoSave();
         }
         state.editorTagQuery = '';
         document.getElementById('editorTagInput').value = '';
@@ -2353,35 +2490,18 @@
       }
 
       async function saveCurrentEntry() {
-        const dtVal = document.getElementById('editorDatetime').value;
         const title = document.getElementById('editorTitle').value.trim();
         const body = document.getElementById('editorText').value.trim();
 
-        if (!title && !body) {
-          showToast('Please enter a title or body');
+        if (!state.editingId && !title && !body && state.editorTags.length === 0) {
+          await closeEditor();
           return;
         }
 
-        const createdAt = dtVal ? new Date(dtVal).toISOString() : new Date().toISOString();
-        const entry = {
-          id: state.editingId || generateUUID(),
-          title,
-          body,
-          tags: state.editorTags,
-          starred: state.editorStarred,
-          createdAt,
-          updatedAt: new Date().toISOString()
-        };
-
-        try {
-          await dbPut(entry);
-          closeEditor();
-          await reloadEntries();
-          showToast(state.editingId ? 'Entry updated' : 'Entry saved');
-        } catch (err) {
-          console.error(err);
-          showToast('Failed to save entry');
+        if (state.editorDirty || state.autoSaveTimer || !state.editingId) {
+          await performAutoSave();
         }
+        await closeEditor();
       }
 
       async function deleteCurrentEntry() {
@@ -2395,8 +2515,14 @@
         if (!ok) return;
 
         try {
+          clearTimeout(state.autoSaveTimer);
+          state.autoSaveTimer = null;
+          state.editorDirty = false;
           await dbDelete(state.editingId);
-          closeEditor();
+          state.editingId = null;
+          state.isEditorOpen = false;
+          document.getElementById('editorModal').classList.remove('open');
+          document.body.style.overflow = '';
           await reloadEntries();
           showToast('Entry deleted');
         } catch (err) {
@@ -2767,10 +2893,30 @@
         document.getElementById('editorStarBtn').addEventListener('click', () => {
           state.editorStarred = !state.editorStarred;
           updateEditorStarUI();
+          scheduleAutoSave();
         });
 
-        document.getElementById('editorTitle').addEventListener('input', updateEditorCharCount);
-        document.getElementById('editorText').addEventListener('input', updateEditorCharCount);
+        document.getElementById('editorDatetime').addEventListener('change', scheduleAutoSave);
+        document.getElementById('editorTitle').addEventListener('input', () => {
+          updateEditorCharCount();
+          scheduleAutoSave();
+        });
+        document.getElementById('editorText').addEventListener('input', () => {
+          updateEditorCharCount();
+          scheduleAutoSave();
+        });
+
+        // Flush pending auto-save if app goes to background or closes
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'hidden' && state.isEditorOpen && (state.editorDirty || state.autoSaveTimer)) {
+            performAutoSave();
+          }
+        });
+        window.addEventListener('beforeunload', () => {
+          if (state.isEditorOpen && (state.editorDirty || state.autoSaveTimer)) {
+            performAutoSave();
+          }
+        });
 
         // Editor Tag Input (Incremental Search)
         const editorTagInput = document.getElementById('editorTagInput');
@@ -2792,6 +2938,7 @@
           if (!btn) return;
           state.editorTags = state.editorTags.filter((t) => t !== btn.dataset.removeTag);
           renderEditorTags();
+          scheduleAutoSave();
         });
         document.getElementById('editorTagSuggestions').addEventListener('click', (e) => {
           const btn = e.target.closest('[data-add-tag]');
