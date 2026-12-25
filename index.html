@@ -419,6 +419,7 @@
     .on-this-day-header {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 6px;
       font-size: 0.78rem;
       font-weight: 700;
@@ -426,6 +427,59 @@
       letter-spacing: 0.06em;
       color: var(--text-accent);
       margin-bottom: 10px;
+    }
+
+    .on-this-day-header-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .on-this-day-scroll-hint {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0.01em;
+      color: var(--text-muted);
+    }
+
+    .on-this-day-list-wrap {
+      position: relative;
+    }
+
+    .on-this-day-list {
+      max-height: 236px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding-right: 4px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-strong) transparent;
+    }
+
+    .on-this-day-list::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .on-this-day-list::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .on-this-day-list::-webkit-scrollbar-thumb {
+      background-color: var(--border-strong);
+      border-radius: var(--radius-full);
+    }
+
+    .on-this-day-list-wrap.has-more::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 6px;
+      bottom: 0;
+      height: 28px;
+      pointer-events: none;
+      background: linear-gradient(to bottom, transparent, var(--bg-surface));
+      border-radius: 0 0 var(--radius-sm) var(--radius-sm);
     }
 
     .on-this-day-item {
@@ -2137,22 +2191,22 @@
           const d = new Date(e.createdAt);
           const yearsAgo = tYear - d.getFullYear();
           const body = getEntryBody(e);
-          const preview = e.title ? `${e.title} — ${body}` : body;
-          return `
-            <div class="on-this-day-item" data-entry-id="${escapeHtml(e.id)}">
-              <div class="on-this-day-year">${d.getFullYear()} (${yearsAgo} ${yearsAgo === 1 ? 'year' : 'years'} ago)</div>
-              <div class="on-this-day-preview">${escapeHtml(preview || '(No content)')}</div>
-            </div>
-          `;
-        }).join('');
+        const hasMore = matches.length > 3;
 
         container.innerHTML = `
           <div class="on-this-day">
             <div class="on-this-day-header">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-              On This Day · ${MONTHS_SHORT[tMonth]} ${tDate}
+              <div class="on-this-day-header-left">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                <span>On This Day · ${MONTHS_SHORT[tMonth]} ${tDate} · ${matches.length}</span>
+              </div>
+              ${hasMore ? '<span class="on-this-day-scroll-hint">Scroll for more</span>' : ''}
             </div>
-            ${itemsHtml}
+            <div class="on-this-day-list-wrap ${hasMore ? 'has-more' : ''}">
+              <div class="on-this-day-list">
+                ${itemsHtml}
+              </div>
+            </div>
           </div>
         `;
       }
