@@ -3,7 +3,7 @@
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Quiet Journal</title>
 
   <!-- PWA / Fullscreen Standalone Meta Tags -->
@@ -23,6 +23,7 @@
        1. Design Tokens (Refined Dark Mode)
        ========================================================================== */
     :root {
+      color-scheme: dark;
       --bg-app: #0d1117;
       --bg-surface: #161b22;
       --bg-surface-hover: #1f2630;
@@ -89,6 +90,11 @@
       border: none;
       cursor: pointer;
       padding: 0;
+    }
+
+    button:focus-visible, input:focus-visible, textarea:focus-visible, .entry-card:focus-visible {
+      outline: 2px solid var(--text-accent);
+      outline-offset: 2px;
     }
 
     mark {
@@ -257,6 +263,11 @@
       box-shadow: 0 0 0 3px var(--bg-accent-soft);
     }
 
+    .search-input::-webkit-search-cancel-button {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
     .search-clear {
       position: absolute;
       right: 7px;
@@ -378,6 +389,171 @@
       font-size: 0.84rem;
       color: var(--text-muted);
       padding: 4px 2px;
+    }
+
+    /* Date Jump (Archive) Drawer */
+    .date-drawer {
+      display: none;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .date-drawer.open {
+      display: block;
+    }
+
+    .date-year-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      scrollbar-width: none;
+    }
+
+    .date-year-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .date-year-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: var(--radius-full);
+      background-color: var(--bg-chip);
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .date-year-btn.active {
+      background-color: var(--bg-accent-soft);
+      color: var(--text-accent);
+    }
+
+    .date-year-btn.selected {
+      background-color: var(--bg-chip-active);
+      color: var(--text-inverse);
+    }
+
+    .date-drawer-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .date-all-year-btn {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-accent);
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+    }
+
+    .date-all-year-btn:hover, .date-all-year-btn:active {
+      background-color: var(--bg-accent-soft);
+    }
+
+    .date-all-year-btn.active {
+      background-color: var(--bg-chip-active);
+      color: var(--text-inverse);
+    }
+
+    .date-month-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .date-month-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 4px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .date-month-btn:hover:not(:disabled) {
+      background-color: var(--bg-surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .date-month-btn.active {
+      background-color: var(--bg-chip-active);
+      border-color: var(--bg-chip-active);
+      color: var(--text-inverse);
+    }
+
+    .date-month-btn:disabled {
+      opacity: 0.32;
+      cursor: default;
+    }
+
+    .date-month-count {
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+
+    .date-month-btn.active .date-month-count {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    /* Active Filter / Search Status Bar */
+    .filter-status-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .filter-status-bar.visible {
+      display: flex;
+    }
+
+    .filter-status-text {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .filter-status-clear {
+      color: var(--text-accent);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      flex-shrink: 0;
+    }
+
+    .filter-status-clear:hover, .filter-status-clear:active {
+      background-color: var(--bg-accent-soft);
     }
 
     /* ==========================================================================
@@ -639,10 +815,23 @@
 
     .tag-badge {
       font-size: 0.74rem;
-      padding: 2px 8px;
+      padding: 3px 9px;
       border-radius: var(--radius-full);
       background-color: var(--bg-chip);
       color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .tag-badge:hover, .tag-badge:active {
+      background-color: var(--bg-accent-soft);
+      color: var(--text-accent);
+    }
+
+    .tag-badge.active {
+      background-color: var(--bg-chip-active);
+      color: var(--text-inverse);
     }
 
     .load-more-wrap {
@@ -876,7 +1065,7 @@
 
     .editor-textarea {
       width: 100%;
-      flex: 1;
+      flex: 0 0 auto;
       min-height: 240px;
       border: none;
       background: transparent;
@@ -884,6 +1073,7 @@
       line-height: 1.75;
       color: var(--text-primary);
       resize: none;
+      overflow: hidden;
       outline: none;
       padding: 6px 0;
     }
@@ -1141,6 +1331,168 @@
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
+
+    .icon-btn:disabled {
+      opacity: 0.3;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       11. Read View Modal (Distraction-Free Reading)
+       ========================================================================== */
+    .reader-modal {
+      z-index: 48;
+      background-color: var(--bg-app);
+    }
+
+    .reader-nav-group {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .reader-article {
+      max-width: 100%;
+      padding: 4px 2px 24px;
+    }
+
+    .reader-date-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .reader-date-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .reader-weekday {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2px 7px;
+      border-radius: var(--radius-full);
+      background-color: var(--bg-chip);
+      color: var(--text-secondary);
+    }
+
+    .reader-weekday.sun { color: #f85149; }
+    .reader-weekday.sat { color: #58a6ff; }
+
+    .reader-title {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+      color: var(--text-primary);
+      margin: 0 0 18px 0;
+      word-break: break-word;
+    }
+
+    .reader-body {
+      font-size: 1.02rem;
+      line-height: 1.85;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .reader-body p {
+      margin: 0 0 1em 0;
+    }
+
+    .reader-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .reader-body h1, .reader-body h2, .reader-body h3 {
+      margin: 1.25em 0 0.55em 0;
+      line-height: 1.35;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .reader-body h1 { font-size: 1.32rem; }
+    .reader-body h2 { font-size: 1.18rem; }
+    .reader-body h3 { font-size: 1.06rem; }
+
+    .reader-body ul {
+      margin: 0 0 1em 0;
+      padding-left: 1.35em;
+    }
+
+    .reader-body li {
+      margin-bottom: 0.35em;
+    }
+
+    .reader-body blockquote {
+      margin: 0 0 1em 0;
+      padding: 6px 14px;
+      border-left: 3px solid var(--text-accent);
+      background-color: var(--bg-surface);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      color: var(--text-secondary);
+    }
+
+    .reader-body code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88em;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background-color: var(--bg-chip);
+      color: var(--text-primary);
+    }
+
+    .reader-body a {
+      color: var(--text-accent);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .reader-empty-body {
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .reader-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .reader-footer {
+      margin-top: 24px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Prevent iOS Safari auto-zoom on form focus while allowing user pinch-zoom */
+    @media (max-width: 639px) {
+      .search-input,
+      .tag-drawer-input,
+      .tag-input,
+      .editor-datetime {
+        font-size: 16px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1175,7 +1527,7 @@
       <div id="searchPanel" class="search-panel">
         <div class="search-box">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-          <input type="search" id="searchInput" class="search-input" placeholder="Search title, body, or tags..." autocomplete="off">
+          <input type="search" id="searchInput" class="search-input" placeholder="Search title, body, or tags (space for AND)..." autocomplete="off">
           <button type="button" id="searchClearBtn" class="search-clear" aria-label="Clear search">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </button>
@@ -1191,11 +1543,24 @@
         <div class="tag-drawer-list" id="tagDrawerList"></div>
       </div>
 
+      <!-- Date Jump (Archive) Drawer -->
+      <div class="date-drawer" id="dateDrawer">
+        <div class="date-year-tabs" id="dateYearTabs"></div>
+        <div class="date-drawer-actions" id="dateDrawerActions"></div>
+        <div class="date-month-grid" id="dateMonthGrid"></div>
+      </div>
+
       <!-- 30-Day Backup Reminder Banner -->
       <div id="backupBannerContainer"></div>
 
       <!-- On This Day (3-item max height with smooth scroll) -->
       <div id="onThisDayContainer"></div>
+
+      <!-- Active Filter / Search Status -->
+      <div id="filterStatusBar" class="filter-status-bar" aria-live="polite">
+        <span id="filterStatusText" class="filter-status-text"></span>
+        <button type="button" id="filterStatusClearBtn" class="filter-status-clear">Clear</button>
+      </div>
 
       <!-- Paginated Timeline -->
       <div id="timelineContainer"></div>
@@ -1207,10 +1572,49 @@
     </button>
   </div>
 
+  <!-- Fullscreen Read View Modal -->
+  <div id="readerModal" class="fullscreen-modal reader-modal" role="dialog" aria-modal="true" aria-label="Entry Reader">
+    <div class="modal-header">
+      <div class="reader-nav-group">
+        <button type="button" class="icon-btn" id="readerCloseBtn" aria-label="Back to timeline">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <button type="button" class="icon-btn" id="readerPrevBtn" aria-label="Newer entry">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="18 15 12 9 6 15"></polyline></svg>
+        </button>
+        <button type="button" class="icon-btn" id="readerNextBtn" aria-label="Older entry">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+      </div>
+      <div class="modal-header-actions">
+        <button type="button" class="icon-btn" id="readerStarBtn" aria-label="Toggle Star">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" id="readerEditBtn">Edit</button>
+      </div>
+    </div>
+
+    <div class="modal-body" id="readerScrollBody">
+      <article class="reader-article">
+        <div class="reader-date-row">
+          <div class="reader-date-badge">
+            <span id="readerDateText"></span>
+            <span id="readerWeekdayBadge" class="reader-weekday"></span>
+          </div>
+          <span id="readerTimeText"></span>
+        </div>
+        <h2 id="readerTitle" class="reader-title"></h2>
+        <div id="readerBody" class="reader-body"></div>
+        <div id="readerTags" class="reader-tags"></div>
+        <div id="readerFooter" class="reader-footer"></div>
+      </article>
+    </div>
+  </div>
+
   <!-- Fullscreen Editor Modal -->
   <div id="editorModal" class="fullscreen-modal editor-modal" role="dialog" aria-modal="true" aria-label="Entry Editor">
     <div class="modal-header">
-      <button type="button" class="icon-btn" id="editorCloseBtn" aria-label="Back to timeline">
+      <button type="button" class="icon-btn" id="editorCloseBtn" aria-label="Close editor">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"></polyline></svg>
       </button>
       <div class="modal-header-actions">
@@ -1268,8 +1672,17 @@
             <div class="stat-label">Total Characters</div>
             <div class="stat-value" id="statChars">0</div>
           </div>
+          <div class="stat-box">
+            <div class="stat-label">Current Streak</div>
+            <div class="stat-value" id="statStreak">0d</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Active Days</div>
+            <div class="stat-value" id="statActiveDays">0</div>
+          </div>
         </div>
         <div class="stat-meta" id="statLastExport">Last backup: Never</div>
+        <div class="stat-meta" id="statStorageStatus"></div>
       </div>
 
       <!-- Backup & Export / Import -->
@@ -1303,7 +1716,7 @@
           <button type="button" class="action-row" id="importBackupBtn">
             <div>
               <div class="action-row-title">Import Quiet Journal JSON</div>
-              <div class="action-row-desc">Restore and merge entries from a JSON backup</div>
+              <div class="action-row-desc">Restore and merge newer entries from a JSON backup</div>
             </div>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
           </button>
@@ -1400,20 +1813,33 @@
 
       const state = {
         entries: [],
+        filteredEntries: [],
         dbDiagnostics: [],
+        storagePersisted: null,
         searchOpen: false,
         searchQuery: '',
-        activeFilter: { type: 'all', value: null }, // 'all' | 'starred' | 'tag'
+        activeFilter: { type: 'all', value: null }, // 'all' | 'starred' | 'tag' | 'date'
         visibleCount: 50,
         tagDrawerOpen: false,
         tagDrawerQuery: '',
+        dateDrawerOpen: false,
+        dateDrawerYear: null,
+        isReaderOpen: false,
+        readingId: null,
         isEditorOpen: false,
+        isNewEntrySession: false,
         editingId: null,
         editorDirty: false,
         autoSaveTimer: null,
+        saveInFlight: null,
+        saveQueued: false,
         editorStarred: false,
         editorTags: [],
-        editorTagQuery: ''
+        editorTagQuery: '',
+        isSettingsOpen: false,
+        activeConfirmCleanup: null,
+        historyDepth: 0,
+        ignoreNextPopState: 0
       };
 
       /* ======================================================================
@@ -1434,14 +1860,33 @@
         return String(n).padStart(2, '0');
       }
 
+      function safeIsoDate(raw, fallbackIso) {
+        const fb = fallbackIso || new Date().toISOString();
+        if (!raw) return fb;
+        try {
+          const d = new Date(raw);
+          return isNaN(d.getTime()) ? fb : d.toISOString();
+        } catch (_) {
+          return fb;
+        }
+      }
+
       function toDatetimeLocalValue(isoString) {
         const d = isoString ? new Date(isoString) : new Date();
         if (isNaN(d.getTime())) return toDatetimeLocalValue(new Date().toISOString());
         return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
       }
 
+      function toLocalDayKey(date) {
+        return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+      }
+
       function formatTime(date) {
         return `${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+      }
+
+      function formatFullDate(date) {
+        return `${MONTHS_LONG[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
       }
 
       function escapeHtml(str) {
@@ -1453,12 +1898,142 @@
           .replace(/'/g, '&#39;');
       }
 
+      function tokenizeQuery(query) {
+        if (!query) return [];
+        return String(query).trim().split(/[\s\u3000]+/).filter(Boolean);
+      }
+
+      // Highlight matches directly against raw text before escaping so HTML entities are never corrupted
       function highlightMatch(text, query) {
-        const safeText = escapeHtml(text);
-        if (!query) return safeText;
-        const safeQuery = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const regex = new RegExp(`(${safeQuery})`, 'gi');
-        return safeText.replace(regex, '<mark>$1</mark>');
+        const raw = String(text == null ? '' : text);
+        const tokens = Array.isArray(query) ? query : tokenizeQuery(query);
+        if (tokens.length === 0) return escapeHtml(raw);
+
+        const uniqueSorted = Array.from(new Set(tokens.map((t) => t.toLowerCase())))
+          .sort((a, b) => b.length - a.length);
+        const pattern = uniqueSorted.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+        if (!pattern) return escapeHtml(raw);
+
+        const regex = new RegExp(`(${pattern})`, 'gi');
+        const parts = raw.split(regex);
+        let out = '';
+        for (let i = 0; i < parts.length; i++) {
+          if (!parts[i]) continue;
+          if (i % 2 === 1) {
+            out += `<mark>${escapeHtml(parts[i])}</mark>`;
+          } else {
+            out += escapeHtml(parts[i]);
+          }
+        }
+        return out;
+      }
+
+      function getSearchSnippet(text, tokens) {
+        const raw = String(text || '');
+        if (!raw || !tokens || tokens.length === 0) return raw;
+        const lower = raw.toLowerCase();
+        let earliest = -1;
+        for (const tok of tokens) {
+          const idx = lower.indexOf(tok.toLowerCase());
+          if (idx !== -1 && (earliest === -1 || idx < earliest)) {
+            earliest = idx;
+          }
+        }
+        if (earliest > 80) {
+          const start = Math.max(0, earliest - 35);
+          return '…' + raw.slice(start).trimStart();
+        }
+        return raw;
+      }
+
+      function formatInlineMarkdown(rawLine) {
+        const tokenRegex = /(`[^`\n]+`|\*\*[^*\n]+\*\*|https?:\/\/[^\s<>"'`)\]]+)/g;
+        let out = '';
+        let lastIndex = 0;
+        let match;
+        while ((match = tokenRegex.exec(rawLine)) !== null) {
+          if (match.index > lastIndex) {
+            out += escapeHtml(rawLine.slice(lastIndex, match.index));
+          }
+          const token = match[0];
+          if (token.startsWith('`') && token.endsWith('`') && token.length > 2) {
+            out += `<code>${escapeHtml(token.slice(1, -1))}</code>`;
+          } else if (token.startsWith('**') && token.endsWith('**') && token.length > 4) {
+            out += `<strong>${escapeHtml(token.slice(2, -2))}</strong>`;
+          } else if (token.startsWith('http://') || token.startsWith('https://')) {
+            const safeUrl = escapeHtml(token);
+            out += `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer">${safeUrl}</a>`;
+          } else {
+            out += escapeHtml(token);
+          }
+          lastIndex = tokenRegex.lastIndex;
+        }
+        if (lastIndex < rawLine.length) {
+          out += escapeHtml(rawLine.slice(lastIndex));
+        }
+        return out;
+      }
+
+      function renderMarkdownLite(rawText) {
+        const text = String(rawText || '').replace(/\r\n/g, '\n');
+        if (!text.trim()) {
+          return '<p class="reader-empty-body">(No content)</p>';
+        }
+
+        const lines = text.split('\n');
+        const html = [];
+        let i = 0;
+
+        while (i < lines.length) {
+          const line = lines[i];
+          const trimmed = line.trim();
+
+          if (!trimmed) {
+            i++;
+            continue;
+          }
+
+          const headingMatch = trimmed.match(/^(#{1,3})\s+(.+)$/);
+          if (headingMatch) {
+            const level = headingMatch[1].length;
+            html.push(`<h${level}>${formatInlineMarkdown(headingMatch[2])}</h${level}>`);
+            i++;
+            continue;
+          }
+
+          if (/^>\s?/.test(trimmed)) {
+            const quoteLines = [];
+            while (i < lines.length && /^>\s?/.test(lines[i].trim())) {
+              quoteLines.push(formatInlineMarkdown(lines[i].trim().replace(/^>\s?/, '')));
+              i++;
+            }
+            html.push(`<blockquote>${quoteLines.join('<br>')}</blockquote>`);
+            continue;
+          }
+
+          if (/^[-*]\s+/.test(trimmed)) {
+            const listItems = [];
+            while (i < lines.length && /^[-*]\s+/.test(lines[i].trim())) {
+              listItems.push(`<li>${formatInlineMarkdown(lines[i].trim().replace(/^[-*]\s+/, ''))}</li>`);
+              i++;
+            }
+            html.push(`<ul>${listItems.join('')}</ul>`);
+            continue;
+          }
+
+          const paraLines = [];
+          while (i < lines.length) {
+            const cur = lines[i].trim();
+            if (!cur || /^(#{1,3})\s+/.test(cur) || /^>\s?/.test(cur) || /^[-*]\s+/.test(cur)) {
+              break;
+            }
+            paraLines.push(formatInlineMarkdown(lines[i]));
+            i++;
+          }
+          html.push(`<p>${paraLines.join('<br>')}</p>`);
+        }
+
+        return html.join('');
       }
 
       function getEntryBody(entry) {
@@ -1471,7 +2046,7 @@
         const explicitTitle = (entry.title || '').trim();
         const rawBody = getEntryBody(entry);
         if (explicitTitle) {
-          return { title: explicitTitle, excerpt: rawBody };
+          return { title: explicitTitle, excerpt: rawBody, fromHeading: false };
         }
         const lines = rawBody.replace(/\r\n/g, '\n').split('\n');
         let firstIdx = -1;
@@ -1481,19 +2056,21 @@
             break;
           }
         }
-        if (firstIdx === -1) return { title: '', excerpt: '' };
+        if (firstIdx === -1) return { title: '', excerpt: '', fromHeading: false };
 
         const firstLine = lines[firstIdx].trim();
         const headingMatch = firstLine.match(/^#+\s+(.+)$/);
         if (headingMatch) {
           return {
             title: headingMatch[1].trim(),
-            excerpt: lines.slice(firstIdx + 1).join('\n').trim()
+            excerpt: lines.slice(firstIdx + 1).join('\n').trim(),
+            fromHeading: true
           };
         }
         return {
           title: firstLine.length > 72 ? firstLine.slice(0, 72) + '…' : firstLine,
-          excerpt: lines.slice(firstIdx + 1).join('\n').trim()
+          excerpt: lines.slice(firstIdx + 1).join('\n').trim(),
+          fromHeading: false
         };
       }
 
@@ -1504,13 +2081,8 @@
         const rawDate = rec.createdAt || rec.creationDate || rec.date || rec.updatedAt;
         if (!rawDate && !body && !title) return null;
 
-        let createdAt;
-        try {
-          const d = rawDate ? new Date(rawDate) : new Date();
-          createdAt = isNaN(d.getTime()) ? new Date().toISOString() : d.toISOString();
-        } catch (_) {
-          createdAt = new Date().toISOString();
-        }
+        const createdAt = safeIsoDate(rawDate);
+        const updatedAt = safeIsoDate(rec.updatedAt || rec.modifiedDate, createdAt);
 
         return {
           id: String(rec.id || rec.uuid || generateUUID()),
@@ -1519,7 +2091,7 @@
           tags: Array.isArray(rec.tags) ? rec.tags.map(String).filter(Boolean) : [],
           starred: !!rec.starred,
           createdAt,
-          updatedAt: rec.updatedAt ? String(rec.updatedAt) : createdAt
+          updatedAt
         };
       }
 
@@ -1533,6 +2105,102 @@
         return Array.from(tagCounts.entries())
           .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
           .map(([tag, count]) => ({ tag, count }));
+      }
+
+      function getYearMonthIndex() {
+        const yearMap = new Map();
+        for (const e of state.entries) {
+          const d = new Date(e.createdAt);
+          if (isNaN(d.getTime())) continue;
+          const y = d.getFullYear();
+          const m = d.getMonth();
+          if (!yearMap.has(y)) {
+            yearMap.set(y, { year: y, total: 0, months: new Array(12).fill(0) });
+          }
+          const rec = yearMap.get(y);
+          rec.total++;
+          rec.months[m]++;
+        }
+        return Array.from(yearMap.values()).sort((a, b) => b.year - a.year);
+      }
+
+      function computeWritingStats() {
+        const totalEntries = state.entries.length;
+        let totalChars = 0;
+        const daySet = new Set();
+
+        for (const e of state.entries) {
+          totalChars += (e.title ? e.title.length : 0) + getEntryBody(e).length;
+          const d = new Date(e.createdAt);
+          if (!isNaN(d.getTime())) {
+            daySet.add(toLocalDayKey(d));
+          }
+        }
+
+        const activeDays = daySet.size;
+        let currentStreak = 0;
+        const cursor = new Date();
+        cursor.setHours(0, 0, 0, 0);
+
+        if (!daySet.has(toLocalDayKey(cursor))) {
+          cursor.setDate(cursor.getDate() - 1);
+        }
+        while (daySet.has(toLocalDayKey(cursor))) {
+          currentStreak++;
+          cursor.setDate(cursor.getDate() - 1);
+        }
+
+        return { totalEntries, totalChars, activeDays, currentStreak };
+      }
+
+      function getFilteredEntries() {
+        const tokens = tokenizeQuery(state.searchQuery).map((t) => t.toLowerCase());
+        const f = state.activeFilter;
+        return state.entries.filter((e) => {
+          if (f.type === 'starred' && !e.starred) return false;
+          if (f.type === 'tag' && !(e.tags || []).includes(f.value)) return false;
+          if (f.type === 'date' && f.value) {
+            const d = new Date(e.createdAt);
+            if (d.getFullYear() !== f.value.year) return false;
+            if (f.value.month !== null && d.getMonth() !== f.value.month) return false;
+          }
+          if (tokens.length > 0) {
+            const titleLower = (e.title || '').toLowerCase();
+            const bodyLower = getEntryBody(e).toLowerCase();
+            const tagsLower = (e.tags || []).map((t) => t.toLowerCase());
+            for (const tok of tokens) {
+              const matched = titleLower.includes(tok)
+                || bodyLower.includes(tok)
+                || tagsLower.some((t) => t.includes(tok));
+              if (!matched) return false;
+            }
+          }
+          return true;
+        });
+      }
+
+      function syncBodyScrollLock() {
+        const locked = state.isEditorOpen || state.isReaderOpen || state.isSettingsOpen;
+        document.body.style.overflow = locked ? 'hidden' : '';
+      }
+
+      function pushModalHistory(modalName) {
+        try {
+          history.pushState({ qjModal: modalName, depth: state.historyDepth + 1 }, '');
+          state.historyDepth++;
+        } catch (_) {}
+      }
+
+      function popModalHistoryIfNeeded() {
+        if (state.historyDepth > 0) {
+          state.historyDepth--;
+          state.ignoreNextPopState++;
+          try {
+            history.back();
+          } catch (_) {
+            state.ignoreNextPopState = Math.max(0, state.ignoreNextPopState - 1);
+          }
+        }
       }
 
       let toastTimer = null;
@@ -1563,9 +2231,11 @@
             cancelBtn.onclick = null;
             confirmBtn.onclick = null;
             dialog.onclick = null;
+            state.activeConfirmCleanup = null;
             resolve(result);
           };
 
+          state.activeConfirmCleanup = cleanup;
           cancelBtn.onclick = () => cleanup(false);
           confirmBtn.onclick = () => cleanup(true);
           dialog.onclick = (e) => { if (e.target === dialog) cleanup(false); };
@@ -1573,9 +2243,23 @@
       }
 
       /* ======================================================================
-         4. IndexedDB Storage & Auto-Recovery
+         4. IndexedDB Storage, Persistence & Lightweight Diagnostics
          ====================================================================== */
       let dbInstance = null;
+
+      async function requestPersistentStorage() {
+        try {
+          if (navigator.storage && typeof navigator.storage.persisted === 'function') {
+            let persisted = await navigator.storage.persisted();
+            if (!persisted && typeof navigator.storage.persist === 'function') {
+              persisted = await navigator.storage.persist();
+            }
+            state.storagePersisted = persisted;
+          }
+        } catch (_) {
+          state.storagePersisted = null;
+        }
+      }
 
       function openPrimaryDB() {
         if (dbInstance) return Promise.resolve(dbInstance);
@@ -1671,6 +2355,19 @@
         });
       }
 
+      function countFromStore(db, storeName) {
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(storeName, 'readonly');
+            const req = tx.objectStore(storeName).count();
+            req.onsuccess = () => resolve(typeof req.result === 'number' ? req.result : 0);
+            req.onerror = () => resolve(0);
+          } catch (_) {
+            resolve(0);
+          }
+        });
+      }
+
       function readAllFromStore(db, storeName) {
         return new Promise((resolve) => {
           try {
@@ -1684,7 +2381,7 @@
         });
       }
 
-      async function discoverAllDatabases() {
+      async function discoverAllDatabases({ includeRows = false } = {}) {
         const names = new Set([DB_NAME, ...KNOWN_LEGACY_DBS]);
         try {
           if (typeof indexedDB.databases === 'function') {
@@ -1704,8 +2401,13 @@
           const storeNames = Array.from(db.objectStoreNames || []);
           const storeInfo = [];
           for (const sName of storeNames) {
-            const rows = await readAllFromStore(db, sName);
-            storeInfo.push({ storeName: sName, count: rows.length, rows });
+            if (includeRows) {
+              const rows = await readAllFromStore(db, sName);
+              storeInfo.push({ storeName: sName, count: rows.length, rows });
+            } else {
+              const count = await countFromStore(db, sName);
+              storeInfo.push({ storeName: sName, count });
+            }
           }
           diagnostics.push({ name, stores: storeInfo });
           if (name !== DB_NAME) db.close();
@@ -1714,8 +2416,11 @@
       }
 
       async function scanAndRecoverFromOtherDBs(silent = false) {
-        const diagnostics = await discoverAllDatabases();
-        state.dbDiagnostics = diagnostics;
+        const diagnostics = await discoverAllDatabases({ includeRows: true });
+        state.dbDiagnostics = diagnostics.map((d) => ({
+          name: d.name,
+          stores: d.stores.map((s) => ({ storeName: s.storeName, count: s.count }))
+        }));
 
         const existingEntries = await dbGetAll();
         const existingIds = new Set(existingEntries.map((e) => e.id));
@@ -1727,7 +2432,7 @@
         for (const dbInfo of diagnostics) {
           if (dbInfo.name === DB_NAME) continue;
           for (const store of dbInfo.stores) {
-            for (const raw of store.rows) {
+            for (const raw of (store.rows || [])) {
               const normalized = normalizeEntry(raw);
               if (!normalized) continue;
               const fp = `${normalized.createdAt}|${normalized.title}|${normalized.body.slice(0, 60)}`;
@@ -1752,7 +2457,7 @@
       }
 
       /* ======================================================================
-         5. Rendering: Filter Bar, Tag Drawer, Backup Banner, On This Day, Timeline
+         5. Rendering: Filter Bar, Drawers, Backup Banner, On This Day, Timeline
          ====================================================================== */
       function renderHeaderControls() {
         const searchBtn = document.getElementById('headerSearchToggle');
@@ -1768,13 +2473,21 @@
         if (poly) poly.setAttribute('fill', isStarred ? 'currentColor' : 'none');
       }
 
+      function formatDateFilterLabel(val) {
+        if (!val) return 'Archive';
+        if (val.month === null) return String(val.year);
+        return `${MONTHS_SHORT[val.month]} ${val.year}`;
+      }
+
       function renderFilterBar() {
         const container = document.getElementById('filterBar');
         const f = state.activeFilter;
         const isAll = f.type === 'all';
         const isStarred = f.type === 'starred';
         const isTagActive = f.type === 'tag' || state.tagDrawerOpen;
+        const isDateActive = f.type === 'date' || state.dateDrawerOpen;
         const tagLabel = f.type === 'tag' ? `#${escapeHtml(f.value)}` : 'Tags';
+        const dateLabel = f.type === 'date' ? formatDateFilterLabel(f.value) : 'Archive';
 
         container.innerHTML = `
           <button type="button" class="chip ${isAll ? 'active' : ''}" data-filter-type="all">All</button>
@@ -1783,18 +2496,43 @@
             <span>${tagLabel}</span>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"></polyline></svg>
           </button>
+          <button type="button" class="chip ${isDateActive ? 'active' : ''}" id="toggleDateDrawerBtn">
+            <span>${escapeHtml(dateLabel)}</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
         `;
 
-        const toggleBtn = document.getElementById('toggleTagDrawerBtn');
-        if (toggleBtn) {
-          toggleBtn.addEventListener('click', () => {
+        const toggleTagBtn = document.getElementById('toggleTagDrawerBtn');
+        if (toggleTagBtn) {
+          toggleTagBtn.addEventListener('click', () => {
             state.tagDrawerOpen = !state.tagDrawerOpen;
+            if (state.tagDrawerOpen) state.dateDrawerOpen = false;
             renderFilterBar();
             renderTagDrawer();
+            renderDateDrawer();
             if (state.tagDrawerOpen) {
               const input = document.getElementById('tagDrawerInput');
               if (input) setTimeout(() => input.focus(), 40);
             }
+          });
+        }
+
+        const toggleDateBtn = document.getElementById('toggleDateDrawerBtn');
+        if (toggleDateBtn) {
+          toggleDateBtn.addEventListener('click', () => {
+            state.dateDrawerOpen = !state.dateDrawerOpen;
+            if (state.dateDrawerOpen) {
+              state.tagDrawerOpen = false;
+              const years = getYearMonthIndex();
+              if (state.activeFilter.type === 'date' && state.activeFilter.value) {
+                state.dateDrawerYear = state.activeFilter.value.year;
+              } else if (!state.dateDrawerYear || !years.some((y) => y.year === state.dateDrawerYear)) {
+                state.dateDrawerYear = years.length > 0 ? years[0].year : null;
+              }
+            }
+            renderFilterBar();
+            renderTagDrawer();
+            renderDateDrawer();
           });
         }
       }
@@ -1824,6 +2562,84 @@
             </button>
           `;
         }).join('');
+      }
+
+      function renderDateDrawer() {
+        const drawer = document.getElementById('dateDrawer');
+        const yearTabsEl = document.getElementById('dateYearTabs');
+        const actionsEl = document.getElementById('dateDrawerActions');
+        const gridEl = document.getElementById('dateMonthGrid');
+        if (!drawer || !yearTabsEl || !actionsEl || !gridEl) return;
+
+        drawer.classList.toggle('open', state.dateDrawerOpen);
+        if (!state.dateDrawerOpen) return;
+
+        const years = getYearMonthIndex();
+        if (years.length === 0) {
+          yearTabsEl.innerHTML = '';
+          actionsEl.innerHTML = '';
+          gridEl.innerHTML = '<div class="tag-drawer-empty">No entries yet</div>';
+          return;
+        }
+
+        if (!state.dateDrawerYear || !years.some((y) => y.year === state.dateDrawerYear)) {
+          state.dateDrawerYear = years[0].year;
+        }
+
+        const activeDate = state.activeFilter.type === 'date' ? state.activeFilter.value : null;
+        yearTabsEl.innerHTML = years.map((y) => {
+          const isViewing = y.year === state.dateDrawerYear;
+          const isFiltered = activeDate && activeDate.year === y.year;
+          const cls = isFiltered ? 'selected' : (isViewing ? 'active' : '');
+          return `
+            <button type="button" class="date-year-btn ${cls}" data-date-year="${y.year}">
+              <span>${y.year}</span>
+              <span class="tag-drawer-count" style="${isFiltered ? 'color:rgba(255,255,255,0.85);' : ''}">${y.total}</span>
+            </button>
+          `;
+        }).join('');
+
+        const yearObj = years.find((y) => y.year === state.dateDrawerYear) || years[0];
+        const isWholeYearActive = activeDate && activeDate.year === yearObj.year && activeDate.month === null;
+        actionsEl.innerHTML = `
+          <button type="button" class="date-all-year-btn ${isWholeYearActive ? 'active' : ''}" data-select-year="${yearObj.year}">
+            All of ${yearObj.year} (${yearObj.total})
+          </button>
+          ${activeDate ? '<button type="button" class="filter-status-clear" data-clear-date="1">Reset</button>' : ''}
+        `;
+
+        gridEl.innerHTML = MONTHS_SHORT.map((label, monthIdx) => {
+          const count = yearObj.months[monthIdx];
+          const isActive = activeDate && activeDate.year === yearObj.year && activeDate.month === monthIdx;
+          return `
+            <button type="button" class="date-month-btn ${isActive ? 'active' : ''}" data-select-month="${monthIdx}" ${count === 0 ? 'disabled' : ''}>
+              <span>${label}</span>
+              <span class="date-month-count">${count > 0 ? count : '—'}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderFilterStatusBar(filteredCount) {
+        const bar = document.getElementById('filterStatusBar');
+        const textEl = document.getElementById('filterStatusText');
+        if (!bar || !textEl) return;
+
+        const hasQuery = state.searchQuery.trim().length > 0;
+        const hasFilter = state.activeFilter.type !== 'all';
+        if (!hasQuery && !hasFilter) {
+          bar.classList.remove('visible');
+          return;
+        }
+
+        const parts = [];
+        if (state.activeFilter.type === 'starred') parts.push('Starred');
+        if (state.activeFilter.type === 'tag') parts.push(`#${state.activeFilter.value}`);
+        if (state.activeFilter.type === 'date') parts.push(formatDateFilterLabel(state.activeFilter.value));
+        if (hasQuery) parts.push(`"${state.searchQuery.trim()}"`);
+
+        textEl.textContent = `${filteredCount.toLocaleString('en-US')} ${filteredCount === 1 ? 'entry' : 'entries'} · ${parts.join(' · ')}`;
+        bar.classList.add('visible');
       }
 
       function renderBackupBanner() {
@@ -1895,7 +2711,7 @@
         const container = document.getElementById('onThisDayContainer');
         if (!container) return;
 
-        if (state.searchQuery || state.activeFilter.type !== 'all' || state.entries.length === 0) {
+        if (state.searchQuery.trim() || state.activeFilter.type !== 'all' || state.entries.length === 0) {
           container.innerHTML = '';
           return;
         }
@@ -1948,7 +2764,7 @@
         `;
       }
 
-      function buildEntryCardHtml(entry) {
+      function buildEntryCardHtml(entry, searchTokens) {
         const d = new Date(entry.createdAt);
         const day = d.getDate();
         const wd = d.getDay();
@@ -1958,14 +2774,16 @@
           : '';
 
         const parsed = getDisplayTitleAndExcerpt(entry);
-        const titleHtml = parsed.title ? `<h3 class="entry-title">${escapeHtml(parsed.title)}</h3>` : '';
-        const excerptHtml = parsed.excerpt ? `<p class="entry-excerpt">${escapeHtml(parsed.excerpt)}</p>` : '';
+        const excerptText = searchTokens.length > 0 ? getSearchSnippet(parsed.excerpt, searchTokens) : parsed.excerpt;
+        const titleHtml = parsed.title ? `<h3 class="entry-title">${highlightMatch(parsed.title, searchTokens)}</h3>` : '';
+        const excerptHtml = excerptText ? `<p class="entry-excerpt">${highlightMatch(excerptText, searchTokens)}</p>` : '';
+        const activeTag = state.activeFilter.type === 'tag' ? state.activeFilter.value : null;
         const tagsHtml = (entry.tags && entry.tags.length > 0)
-          ? `<div class="entry-tags">${entry.tags.map((t) => `<span class="tag-badge">#${escapeHtml(t)}</span>`).join('')}</div>`
+          ? `<div class="entry-tags">${entry.tags.map((t) => `<button type="button" class="tag-badge ${activeTag === t ? 'active' : ''}" data-card-tag="${escapeHtml(t)}">#${highlightMatch(t, searchTokens)}</button>`).join('')}</div>`
           : '';
 
         return `
-          <article class="entry-card" data-entry-id="${escapeHtml(entry.id)}">
+          <article class="entry-card" data-entry-id="${escapeHtml(entry.id)}" tabindex="0">
             <div class="entry-date-col">
               <div class="entry-day">${day}</div>
               <div class="entry-weekday ${wdClass}">${WEEKDAYS_SHORT[wd]}</div>
@@ -1987,12 +2805,15 @@
         renderHeaderControls();
         renderFilterBar();
         renderTagDrawer();
+        renderDateDrawer();
         renderBackupBanner();
         renderOnThisDay();
 
         const container = document.getElementById('timelineContainer');
 
         if (state.entries.length === 0) {
+          state.filteredEntries = [];
+          renderFilterStatusBar(0);
           container.innerHTML = `
             <div class="empty-state">
               <div class="empty-icon">
@@ -2011,18 +2832,9 @@
           return;
         }
 
-        const q = state.searchQuery.trim().toLowerCase();
-        const filtered = state.entries.filter((e) => {
-          if (state.activeFilter.type === 'starred' && !e.starred) return false;
-          if (state.activeFilter.type === 'tag' && !(e.tags || []).includes(state.activeFilter.value)) return false;
-          if (q) {
-            const inTitle = (e.title || '').toLowerCase().includes(q);
-            const inBody = getEntryBody(e).toLowerCase().includes(q);
-            const inTags = (e.tags || []).some((t) => t.toLowerCase().includes(q));
-            if (!inTitle && !inBody && !inTags) return false;
-          }
-          return true;
-        });
+        const filtered = getFilteredEntries();
+        state.filteredEntries = filtered;
+        renderFilterStatusBar(filtered.length);
 
         if (filtered.length === 0) {
           container.innerHTML = `
@@ -2034,6 +2846,7 @@
           return;
         }
 
+        const searchTokens = tokenizeQuery(state.searchQuery);
         let html = '';
         let currentMonthKey = '';
         const visibleEntries = filtered.slice(0, state.visibleCount);
@@ -2045,7 +2858,7 @@
             currentMonthKey = monthKey;
             html += `<h2 class="month-heading">${monthKey}</h2>`;
           }
-          html += buildEntryCardHtml(entry);
+          html += buildEntryCardHtml(entry, searchTokens);
         }
 
         const remaining = filtered.length - visibleEntries.length;
@@ -2074,9 +2887,11 @@
          6. Settings & Diagnostics Modal
          ====================================================================== */
       function renderSettings() {
-        document.getElementById('statEntries').textContent = state.entries.length.toLocaleString('en-US');
-        const totalChars = state.entries.reduce((acc, e) => acc + (e.title ? e.title.length : 0) + getEntryBody(e).length, 0);
-        document.getElementById('statChars').textContent = totalChars.toLocaleString('en-US');
+        const stats = computeWritingStats();
+        document.getElementById('statEntries').textContent = stats.totalEntries.toLocaleString('en-US');
+        document.getElementById('statChars').textContent = stats.totalChars.toLocaleString('en-US');
+        document.getElementById('statStreak').textContent = `${stats.currentStreak}d`;
+        document.getElementById('statActiveDays').textContent = stats.activeDays.toLocaleString('en-US');
 
         const lastBackupMs = Number(localStorage.getItem(BACKUP_KEY) || 0);
         let lastBackupLabel = 'Never';
@@ -2087,6 +2902,18 @@
           }
         }
         document.getElementById('statLastExport').textContent = `Last backup: ${lastBackupLabel}`;
+
+        const storageEl = document.getElementById('statStorageStatus');
+        if (storageEl) {
+          if (state.storagePersisted === true) {
+            storageEl.textContent = 'Device storage: Protected (persistent)';
+          } else if (state.storagePersisted === false) {
+            storageEl.textContent = 'Device storage: Standard (browser-managed)';
+          } else {
+            storageEl.textContent = '';
+          }
+        }
+
         renderDbDiagnostics();
       }
 
@@ -2112,18 +2939,177 @@
       }
 
       function openSettings() {
+        if (state.isSettingsOpen) return;
+        state.isSettingsOpen = true;
         renderSettings();
-        document.body.style.overflow = 'hidden';
+        syncBodyScrollLock();
         document.getElementById('settingsModal').classList.add('open');
+        pushModalHistory('settings');
+
+        // Refresh lightweight database counts lazily when opening settings
+        discoverAllDatabases({ includeRows: false })
+          .then((diag) => {
+            state.dbDiagnostics = diag;
+            if (state.isSettingsOpen) renderDbDiagnostics();
+          })
+          .catch(() => {});
       }
 
-      function closeSettings() {
+      function closeSettings({ fromPopState = false } = {}) {
+        if (!state.isSettingsOpen) return;
+        state.isSettingsOpen = false;
         document.getElementById('settingsModal').classList.remove('open');
-        document.body.style.overflow = '';
+        syncBodyScrollLock();
+        if (!fromPopState) popModalHistoryIfNeeded();
       }
 
       /* ======================================================================
-         7. Editor Modal & Real-Time Autosave
+         7. Read View Modal (Distraction-Free Reading)
+         ====================================================================== */
+      function getReaderNavigationList() {
+        if (state.filteredEntries.length > 0 && state.filteredEntries.some((e) => e.id === state.readingId)) {
+          return state.filteredEntries;
+        }
+        return state.entries;
+      }
+
+      function renderReader() {
+        if (!state.isReaderOpen || !state.readingId) return;
+        const entry = state.entries.find((e) => e.id === state.readingId);
+        if (!entry) {
+          closeReader();
+          return;
+        }
+
+        const d = new Date(entry.createdAt);
+        const wd = d.getDay();
+        const wdClass = wd === 0 ? 'sun' : wd === 6 ? 'sat' : '';
+
+        document.getElementById('readerDateText').textContent = formatFullDate(d);
+        const wdEl = document.getElementById('readerWeekdayBadge');
+        wdEl.textContent = WEEKDAYS_SHORT[wd];
+        wdEl.className = `reader-weekday ${wdClass}`;
+        document.getElementById('readerTimeText').textContent = formatTime(d);
+
+        // Star icon state
+        const starBtn = document.getElementById('readerStarBtn');
+        starBtn.classList.toggle('star-active', !!entry.starred);
+        const poly = starBtn.querySelector('polygon');
+        if (poly) poly.setAttribute('fill', entry.starred ? 'currentColor' : 'none');
+
+        // Prev / Next availability
+        const navList = getReaderNavigationList();
+        const navIdx = navList.findIndex((e) => e.id === entry.id);
+        document.getElementById('readerPrevBtn').disabled = navIdx <= 0;
+        document.getElementById('readerNextBtn').disabled = navIdx < 0 || navIdx >= navList.length - 1;
+
+        // Title & body display
+        const explicitTitle = (entry.title || '').trim();
+        const rawBody = getEntryBody(entry);
+        const titleEl = document.getElementById('readerTitle');
+        let displayTitle = '';
+        let displayBody = rawBody;
+
+        if (explicitTitle) {
+          displayTitle = explicitTitle;
+        } else {
+          const parsed = getDisplayTitleAndExcerpt(entry);
+          if (parsed.fromHeading && parsed.title) {
+            displayTitle = parsed.title;
+            displayBody = parsed.excerpt;
+          }
+        }
+
+        if (displayTitle) {
+          titleEl.textContent = displayTitle;
+          titleEl.style.display = 'block';
+        } else {
+          titleEl.textContent = '';
+          titleEl.style.display = 'none';
+        }
+
+        document.getElementById('readerBody').innerHTML = renderMarkdownLite(displayBody);
+
+        // Tags
+        const tagsEl = document.getElementById('readerTags');
+        if (entry.tags && entry.tags.length > 0) {
+          tagsEl.style.display = 'flex';
+          tagsEl.innerHTML = entry.tags
+            .map((t) => `<button type="button" class="tag-badge" data-reader-tag="${escapeHtml(t)}">#${escapeHtml(t)}</button>`)
+            .join('');
+        } else {
+          tagsEl.style.display = 'none';
+          tagsEl.innerHTML = '';
+        }
+
+        // Footer metadata
+        const charCount = (entry.title ? entry.title.length : 0) + rawBody.length;
+        const updated = new Date(entry.updatedAt || entry.createdAt);
+        const updatedLabel = !isNaN(updated.getTime())
+          ? `${MONTHS_SHORT[updated.getMonth()]} ${updated.getDate()}, ${updated.getFullYear()} ${formatTime(updated)}`
+          : '';
+        document.getElementById('readerFooter').innerHTML = `
+          <span>${charCount.toLocaleString('en-US')} chars</span>
+          ${updatedLabel ? `<span>Updated ${escapeHtml(updatedLabel)}</span>` : ''}
+        `;
+
+        const scrollBody = document.getElementById('readerScrollBody');
+        if (scrollBody) scrollBody.scrollTop = 0;
+      }
+
+      function openReader(entryId) {
+        const entry = state.entries.find((e) => e.id === entryId);
+        if (!entry) return;
+        const wasOpen = state.isReaderOpen;
+        state.readingId = entryId;
+        state.isReaderOpen = true;
+        renderReader();
+        syncBodyScrollLock();
+        document.getElementById('readerModal').classList.add('open');
+        if (!wasOpen) pushModalHistory('reader');
+      }
+
+      function closeReader({ fromPopState = false } = {}) {
+        if (!state.isReaderOpen) return;
+        state.isReaderOpen = false;
+        state.readingId = null;
+        document.getElementById('readerModal').classList.remove('open');
+        syncBodyScrollLock();
+        if (!fromPopState) popModalHistoryIfNeeded();
+      }
+
+      function navigateReader(delta) {
+        if (!state.isReaderOpen || !state.readingId) return;
+        const navList = getReaderNavigationList();
+        const idx = navList.findIndex((e) => e.id === state.readingId);
+        const targetIdx = idx + delta;
+        if (targetIdx < 0 || targetIdx >= navList.length) return;
+        state.readingId = navList[targetIdx].id;
+        renderReader();
+      }
+
+      async function toggleReaderStar() {
+        if (!state.isReaderOpen || !state.readingId) return;
+        const idx = state.entries.findIndex((e) => e.id === state.readingId);
+        if (idx < 0) return;
+        const updated = {
+          ...state.entries[idx],
+          starred: !state.entries[idx].starred,
+          updatedAt: new Date().toISOString()
+        };
+        try {
+          await dbPut(updated);
+          state.entries[idx] = updated;
+          renderReader();
+          renderTimeline();
+        } catch (err) {
+          console.error(err);
+          showToast('Failed to update star');
+        }
+      }
+
+      /* ======================================================================
+         8. Editor Modal & Race-Free Real-Time Autosave
          ====================================================================== */
       function setSaveStatus(text, isSaved = false) {
         const el = document.getElementById('editorSaveStatus');
@@ -2142,6 +3128,16 @@
       function updateEditorCharCount() {
         const count = document.getElementById('editorTitle').value.length + document.getElementById('editorText').value.length;
         document.getElementById('editorCharCount').textContent = `${count.toLocaleString('en-US')} chars`;
+      }
+
+      function autoResizeEditorTextarea() {
+        const textarea = document.getElementById('editorText');
+        if (!textarea || !state.isEditorOpen) return;
+        const modalBody = textarea.closest('.modal-body');
+        const prevScrollTop = modalBody ? modalBody.scrollTop : 0;
+        textarea.style.height = 'auto';
+        textarea.style.height = `${Math.max(240, textarea.scrollHeight)}px`;
+        if (modalBody) modalBody.scrollTop = prevScrollTop;
       }
 
       function renderEditorTags() {
@@ -2180,27 +3176,36 @@
         renderEditorTags();
       }
 
-      async function saveEntry() {
-        clearTimeout(state.autoSaveTimer);
-        state.autoSaveTimer = null;
+      function isEditorContentEmpty() {
+        const title = document.getElementById('editorTitle').value.trim();
+        const body = document.getElementById('editorText').value.trim();
+        return !title && !body && state.editorTags.length === 0;
+      }
 
+      async function performSingleSave() {
         if (!state.isEditorOpen) return false;
 
         const dtVal = document.getElementById('editorDatetime').value;
         const title = document.getElementById('editorTitle').value.trim();
-        const body = document.getElementById('editorText').value.trim();
+        const rawBody = document.getElementById('editorText').value;
+        const body = rawBody.trimEnd();
 
-        // Prevent creating empty entries
-        if (!state.editingId && !title && !body && state.editorTags.length === 0) {
+        // Prevent creating empty entries before first save
+        if (!state.editingId && !title && !body.trim() && state.editorTags.length === 0) {
           state.editorDirty = false;
           setSaveStatus('');
           return false;
         }
 
+        // Lock the entry UUID synchronously BEFORE awaiting IndexedDB to prevent duplicate UUIDs
+        if (!state.editingId) {
+          state.editingId = generateUUID();
+        }
+        const id = state.editingId;
+
         setSaveStatus('Saving...');
 
-        const createdAt = dtVal ? new Date(dtVal).toISOString() : new Date().toISOString();
-        const id = state.editingId || generateUUID();
+        const createdAt = safeIsoDate(dtVal ? new Date(dtVal).toISOString() : null);
         const entry = {
           id,
           title,
@@ -2211,12 +3216,14 @@
           updatedAt: new Date().toISOString()
         };
 
+        state.editorDirty = false;
+
         try {
           await dbPut(entry);
-          state.editingId = id;
-          state.editorDirty = false;
           document.getElementById('editorDeleteBtn').style.display = 'inline-flex';
-          setSaveStatus('Saved ✓', true);
+          if (!state.editorDirty) {
+            setSaveStatus('Saved ✓', true);
+          }
 
           const idx = state.entries.findIndex((e) => e.id === id);
           if (idx >= 0) {
@@ -2228,9 +3235,36 @@
           return true;
         } catch (err) {
           console.error('Autosave error:', err);
+          state.editorDirty = true;
           setSaveStatus('Save failed');
           return false;
         }
+      }
+
+      function saveEntry() {
+        clearTimeout(state.autoSaveTimer);
+        state.autoSaveTimer = null;
+
+        if (!state.isEditorOpen) return Promise.resolve(false);
+
+        if (state.saveInFlight) {
+          state.saveQueued = true;
+          return state.saveInFlight;
+        }
+
+        const run = (async () => {
+          let result = false;
+          do {
+            state.saveQueued = false;
+            result = await performSingleSave();
+          } while (state.saveQueued && state.isEditorOpen);
+          return result;
+        })().finally(() => {
+          state.saveInFlight = null;
+        });
+
+        state.saveInFlight = run;
+        return run;
       }
 
       function scheduleAutoSave() {
@@ -2253,14 +3287,19 @@
         clearTimeout(state.autoSaveTimer);
         state.autoSaveTimer = null;
         state.editingId = entryId || null;
+        state.isNewEntrySession = !entryId;
         state.isEditorOpen = true;
         state.editorDirty = false;
+        state.saveQueued = false;
         state.editorTagQuery = '';
         document.getElementById('editorTagInput').value = '';
 
         if (entryId) {
           const existing = state.entries.find((e) => e.id === entryId);
-          if (!existing) return;
+          if (!existing) {
+            state.isEditorOpen = false;
+            return;
+          }
           dtInput.value = toDatetimeLocalValue(existing.createdAt);
           titleInput.value = existing.title || '';
           textInput.value = getEntryBody(existing);
@@ -2281,22 +3320,48 @@
         updateEditorStarUI();
         updateEditorCharCount();
         renderEditorTags();
-        document.body.style.overflow = 'hidden';
+        syncBodyScrollLock();
         modal.classList.add('open');
+        autoResizeEditorTextarea();
+        pushModalHistory('editor');
 
         if (!entryId) {
           setTimeout(() => titleInput.focus(), 80);
         }
       }
 
-      async function closeEditor() {
-        if (state.editorDirty || state.autoSaveTimer) {
+      async function closeEditor({ fromPopState = false } = {}) {
+        if (!state.isEditorOpen) return;
+
+        clearTimeout(state.autoSaveTimer);
+        state.autoSaveTimer = null;
+
+        if (state.editorDirty) {
           await saveEntry();
+        } else if (state.saveInFlight) {
+          await state.saveInFlight;
         }
+
+        // If a brand-new entry was cleared completely before closing, don't leave an empty shell in DB
+        if (state.isNewEntrySession && state.editingId && isEditorContentEmpty()) {
+          try {
+            await dbDelete(state.editingId);
+          } catch (err) {
+            console.error('Failed to clean up empty new entry:', err);
+          }
+        }
+
         state.isEditorOpen = false;
+        state.isNewEntrySession = false;
+        state.editingId = null;
         document.getElementById('editorModal').classList.remove('open');
-        document.body.style.overflow = '';
+        syncBodyScrollLock();
+        if (!fromPopState) popModalHistoryIfNeeded();
+
         await reloadEntries();
+        if (state.isReaderOpen) {
+          renderReader();
+        }
       }
 
       async function deleteCurrentEntry() {
@@ -2309,15 +3374,29 @@
         });
         if (!ok) return;
 
+        const targetId = state.editingId;
         try {
           clearTimeout(state.autoSaveTimer);
           state.autoSaveTimer = null;
           state.editorDirty = false;
-          await dbDelete(state.editingId);
+          state.saveQueued = false;
+          if (state.saveInFlight) {
+            await state.saveInFlight;
+          }
+          await dbDelete(targetId);
+
           state.editingId = null;
+          state.isNewEntrySession = false;
           state.isEditorOpen = false;
           document.getElementById('editorModal').classList.remove('open');
-          document.body.style.overflow = '';
+          popModalHistoryIfNeeded();
+
+          if (state.isReaderOpen && state.readingId === targetId) {
+            closeReader();
+          } else {
+            syncBodyScrollLock();
+          }
+
           await reloadEntries();
           showToast('Entry deleted');
         } catch (err) {
@@ -2327,7 +3406,7 @@
       }
 
       /* ======================================================================
-         8. Export (Web Share API + Fallback) & Import (Quiet Journal / Day One)
+         9. Export (Web Share API + Fallback) & Import (Quiet Journal / Day One)
          ====================================================================== */
       function getDateStampForFilename() {
         const d = new Date();
@@ -2350,23 +3429,27 @@
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+        // Delay revocation so mobile Safari finishes initiating the download
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
       }
 
-      async function shareOrDownloadFile(content, filename, mimeType) {
+      async function shareOrDownloadFile(content, filename, mimeType, { isFullBackup = false, toastMessage = 'Exported' } = {}) {
         const file = new File([content], filename, { type: mimeType });
 
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           try {
             await navigator.share({
               files: [file],
-              title: 'Quiet Journal Backup'
+              title: isFullBackup ? 'Quiet Journal Backup' : 'Quiet Journal Export'
             });
-            markBackupSuccess();
+            if (isFullBackup) {
+              markBackupSuccess();
+            } else {
+              showToast(toastMessage);
+            }
             return;
           } catch (err) {
             if (err && err.name === 'AbortError') {
-              // User cancelled share; do NOT update lastBackupAt
               return;
             }
             console.warn('Web Share failed, falling back to download:', err);
@@ -2374,7 +3457,11 @@
         }
 
         triggerDownloadFallback(file, filename);
-        markBackupSuccess();
+        if (isFullBackup) {
+          markBackupSuccess();
+        } else {
+          showToast(toastMessage);
+        }
       }
 
       async function exportAsJson() {
@@ -2391,7 +3478,8 @@
         await shareOrDownloadFile(
           JSON.stringify(payload, null, 2),
           `quiet-journal-backup-${getDateStampForFilename()}.json`,
-          'application/json'
+          'application/json',
+          { isFullBackup: true }
         );
       }
 
@@ -2416,7 +3504,8 @@
         await shareOrDownloadFile(
           lines.join('\n'),
           `quiet-journal-${getDateStampForFilename()}.md`,
-          'text/markdown'
+          'text/markdown',
+          { isFullBackup: false, toastMessage: 'Markdown exported' }
         );
       }
 
@@ -2464,13 +3553,14 @@
           let skipped = 0;
 
           for (const item of data.entries) {
-            const id = item.uuid || generateUUID();
+            if (!item || typeof item !== 'object') continue;
+            const id = String(item.uuid || generateUUID());
             if (existingIds.has(id)) {
               skipped++;
               continue;
             }
-            const createdAt = item.creationDate ? new Date(item.creationDate).toISOString() : new Date().toISOString();
-            const updatedAt = item.modifiedDate ? new Date(item.modifiedDate).toISOString() : createdAt;
+            const createdAt = safeIsoDate(item.creationDate);
+            const updatedAt = safeIsoDate(item.modifiedDate, createdAt);
             const cleaned = cleanDayOneText(item.text || '');
             const extracted = extractHeadingTitle(cleaned);
             const tags = Array.isArray(item.tags) ? item.tags.map(String).filter(Boolean) : [];
@@ -2509,27 +3599,43 @@
             return;
           }
 
-          const existingIds = new Set(state.entries.map((e) => e.id));
-          const toInsert = [];
+          const existingById = new Map(state.entries.map((e) => [e.id, e]));
+          const toWrite = [];
+          let added = 0;
+          let updated = 0;
           let skipped = 0;
 
           for (const item of list) {
             const normalized = normalizeEntry(item);
             if (!normalized) continue;
-            if (existingIds.has(normalized.id)) {
-              skipped++;
+            const existing = existingById.get(normalized.id);
+            if (existing) {
+              const incomingTime = new Date(normalized.updatedAt || normalized.createdAt).getTime();
+              const existingTime = new Date(existing.updatedAt || existing.createdAt).getTime();
+              if (!isNaN(incomingTime) && (isNaN(existingTime) || incomingTime > existingTime)) {
+                toWrite.push(normalized);
+                existingById.set(normalized.id, normalized);
+                updated++;
+              } else {
+                skipped++;
+              }
               continue;
             }
-            toInsert.push(normalized);
-            existingIds.add(normalized.id);
+            toWrite.push(normalized);
+            existingById.set(normalized.id, normalized);
+            added++;
           }
 
-          if (toInsert.length > 0) {
-            await dbBulkPut(toInsert);
+          if (toWrite.length > 0) {
+            await dbBulkPut(toWrite);
             await reloadEntries();
           }
 
-          showToast(`Restored ${toInsert.length} entries${skipped > 0 ? ` (${skipped} skipped)` : ''}`);
+          const summary = [];
+          if (added > 0 || updated === 0) summary.push(`${added} added`);
+          if (updated > 0) summary.push(`${updated} updated`);
+          if (skipped > 0) summary.push(`${skipped} skipped`);
+          showToast(`Backup merged: ${summary.join(', ')}`);
         } catch (err) {
           console.error(err);
           showToast('Failed to restore backup');
@@ -2537,8 +3643,33 @@
       }
 
       /* ======================================================================
-         9. Data Reload & Event Bindings
+         10. Data Reload, Filter Helpers & Event Bindings
          ====================================================================== */
+      function clearAllFilters() {
+        const searchInput = document.getElementById('searchInput');
+        const searchClear = document.getElementById('searchClearBtn');
+        searchInput.value = '';
+        searchClear.classList.remove('visible');
+        state.searchQuery = '';
+        state.activeFilter = { type: 'all', value: null };
+        state.tagDrawerOpen = false;
+        state.dateDrawerOpen = false;
+        state.visibleCount = 50;
+        renderTimeline();
+      }
+
+      function applyTagFilter(tag) {
+        state.activeFilter = (state.activeFilter.type === 'tag' && state.activeFilter.value === tag)
+          ? { type: 'all', value: null }
+          : { type: 'tag', value: tag };
+        state.visibleCount = 50;
+        state.tagDrawerOpen = false;
+        state.dateDrawerOpen = false;
+        state.tagDrawerQuery = '';
+        document.getElementById('tagDrawerInput').value = '';
+        renderTimeline();
+      }
+
       async function reloadEntries() {
         const all = await dbGetAll();
         all.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
@@ -2551,6 +3682,112 @@
         // Error banner dismiss
         document.getElementById('errorBannerClose').addEventListener('click', () => {
           document.getElementById('errorBanner').classList.remove('visible');
+        });
+
+        // Mobile / Browser Back button support for fullscreen modals
+        window.addEventListener('popstate', () => {
+          if (state.ignoreNextPopState > 0) {
+            state.ignoreNextPopState--;
+            return;
+          }
+          state.historyDepth = Math.max(0, state.historyDepth - 1);
+          if (state.activeConfirmCleanup) {
+            state.activeConfirmCleanup(false);
+            return;
+          }
+          if (state.isEditorOpen) {
+            closeEditor({ fromPopState: true });
+          } else if (state.isReaderOpen) {
+            closeReader({ fromPopState: true });
+          } else if (state.isSettingsOpen) {
+            closeSettings({ fromPopState: true });
+          }
+        });
+
+        // Global Keyboard Shortcuts
+        document.addEventListener('keydown', (e) => {
+          const isCmdOrCtrl = e.metaKey || e.ctrlKey;
+          const tagName = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+          const isTypingField = tagName === 'input' || tagName === 'textarea' || (e.target && e.target.isContentEditable);
+
+          if (e.key === 'Escape') {
+            if (state.activeConfirmCleanup) {
+              e.preventDefault();
+              state.activeConfirmCleanup(false);
+            } else if (state.isEditorOpen) {
+              e.preventDefault();
+              closeEditor();
+            } else if (state.isReaderOpen) {
+              e.preventDefault();
+              closeReader();
+            } else if (state.isSettingsOpen) {
+              e.preventDefault();
+              closeSettings();
+            } else if (state.tagDrawerOpen || state.dateDrawerOpen) {
+              e.preventDefault();
+              state.tagDrawerOpen = false;
+              state.dateDrawerOpen = false;
+              renderFilterBar();
+              renderTagDrawer();
+              renderDateDrawer();
+            } else if (state.searchOpen) {
+              e.preventDefault();
+              state.searchOpen = false;
+              renderHeaderControls();
+            }
+            return;
+          }
+
+          if (isCmdOrCtrl && e.key.toLowerCase() === 'k') {
+            if (!state.isEditorOpen && !state.isReaderOpen && !state.isSettingsOpen) {
+              e.preventDefault();
+              state.searchOpen = true;
+              renderHeaderControls();
+              setTimeout(() => document.getElementById('searchInput').focus(), 20);
+            }
+            return;
+          }
+
+          if (state.isEditorOpen && isCmdOrCtrl && (e.key === 'Enter' || e.key.toLowerCase() === 's')) {
+            e.preventDefault();
+            if (e.key === 'Enter') {
+              closeEditor();
+            } else {
+              saveEntry();
+            }
+            return;
+          }
+
+          if (isTypingField || isCmdOrCtrl || e.altKey) return;
+
+          if (state.isReaderOpen) {
+            if (e.key === 'e') {
+              e.preventDefault();
+              openEditor(state.readingId);
+            } else if (e.key === 's') {
+              e.preventDefault();
+              toggleReaderStar();
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+              e.preventDefault();
+              navigateReader(-1);
+            } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+              e.preventDefault();
+              navigateReader(1);
+            }
+            return;
+          }
+
+          if (!state.isEditorOpen && !state.isSettingsOpen && !state.activeConfirmCleanup) {
+            if (e.key === '/') {
+              e.preventDefault();
+              state.searchOpen = true;
+              renderHeaderControls();
+              setTimeout(() => document.getElementById('searchInput').focus(), 20);
+            } else if (e.key === 'n') {
+              e.preventDefault();
+              openEditor(null);
+            }
+          }
         });
 
         // Header Controls
@@ -2568,11 +3805,12 @@
             : { type: 'starred', value: null };
           state.visibleCount = 50;
           state.tagDrawerOpen = false;
+          state.dateDrawerOpen = false;
           renderTimeline();
         });
 
         document.getElementById('headerSettingsBtn').addEventListener('click', openSettings);
-        document.getElementById('settingsCloseBtn').addEventListener('click', closeSettings);
+        document.getElementById('settingsCloseBtn').addEventListener('click', () => closeSettings());
 
         // Search Input (150ms debounce)
         const searchInput = document.getElementById('searchInput');
@@ -2599,6 +3837,8 @@
           renderTimeline();
         });
 
+        document.getElementById('filterStatusClearBtn').addEventListener('click', clearAllFilters);
+
         // Filter Bar
         document.getElementById('filterBar').addEventListener('click', (e) => {
           const btn = e.target.closest('[data-filter-type]');
@@ -2606,6 +3846,7 @@
           state.activeFilter = { type: btn.dataset.filterType, value: null };
           state.visibleCount = 50;
           state.tagDrawerOpen = false;
+          state.dateDrawerOpen = false;
           renderTimeline();
         });
 
@@ -2618,29 +3859,105 @@
         document.getElementById('tagDrawerList').addEventListener('click', (e) => {
           const btn = e.target.closest('[data-drawer-tag]');
           if (!btn) return;
-          const tag = btn.dataset.drawerTag;
-          state.activeFilter = (state.activeFilter.type === 'tag' && state.activeFilter.value === tag)
-            ? { type: 'all', value: null }
-            : { type: 'tag', value: tag };
-          state.visibleCount = 50;
-          state.tagDrawerOpen = false;
-          state.tagDrawerQuery = '';
-          document.getElementById('tagDrawerInput').value = '';
-          renderTimeline();
+          applyTagFilter(btn.dataset.drawerTag);
         });
 
-        // Entry Card Click (Timeline & On This Day)
-        const handleCardClick = (e) => {
+        // Date Jump (Archive) Drawer
+        document.getElementById('dateDrawer').addEventListener('click', (e) => {
+          const yearTab = e.target.closest('[data-date-year]');
+          if (yearTab) {
+            state.dateDrawerYear = Number(yearTab.dataset.dateYear);
+            renderDateDrawer();
+            return;
+          }
+
+          const allYearBtn = e.target.closest('[data-select-year]');
+          if (allYearBtn) {
+            const year = Number(allYearBtn.dataset.selectYear);
+            const cur = state.activeFilter.type === 'date' ? state.activeFilter.value : null;
+            if (cur && cur.year === year && cur.month === null) {
+              state.activeFilter = { type: 'all', value: null };
+            } else {
+              state.activeFilter = { type: 'date', value: { year, month: null } };
+            }
+            state.visibleCount = 50;
+            state.dateDrawerOpen = false;
+            renderTimeline();
+            return;
+          }
+
+          const monthBtn = e.target.closest('[data-select-month]');
+          if (monthBtn && !monthBtn.disabled) {
+            const month = Number(monthBtn.dataset.selectMonth);
+            const year = state.dateDrawerYear;
+            const cur = state.activeFilter.type === 'date' ? state.activeFilter.value : null;
+            if (cur && cur.year === year && cur.month === month) {
+              state.activeFilter = { type: 'all', value: null };
+            } else {
+              state.activeFilter = { type: 'date', value: { year, month } };
+            }
+            state.visibleCount = 50;
+            state.dateDrawerOpen = false;
+            renderTimeline();
+            return;
+          }
+
+          const clearDateBtn = e.target.closest('[data-clear-date]');
+          if (clearDateBtn) {
+            state.activeFilter = { type: 'all', value: null };
+            state.visibleCount = 50;
+            state.dateDrawerOpen = false;
+            renderTimeline();
+          }
+        });
+
+        // Entry Card Click (Timeline & On This Day) -> Open Read View; Tag Badge -> Filter
+        document.getElementById('timelineContainer').addEventListener('click', (e) => {
+          const tagBtn = e.target.closest('[data-card-tag]');
+          if (tagBtn) {
+            e.stopPropagation();
+            applyTagFilter(tagBtn.dataset.cardTag);
+            return;
+          }
           const card = e.target.closest('[data-entry-id]');
-          if (card) openEditor(card.dataset.entryId);
-        };
-        document.getElementById('timelineContainer').addEventListener('click', handleCardClick);
-        document.getElementById('onThisDayContainer').addEventListener('click', handleCardClick);
+          if (card) openReader(card.dataset.entryId);
+        });
+
+        document.getElementById('timelineContainer').addEventListener('keydown', (e) => {
+          if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('entry-card')) {
+            e.preventDefault();
+            openReader(e.target.dataset.entryId);
+          }
+        });
+
+        document.getElementById('onThisDayContainer').addEventListener('click', (e) => {
+          const card = e.target.closest('[data-entry-id]');
+          if (card) openReader(card.dataset.entryId);
+        });
+
+        // Read View Controls
+        document.getElementById('readerCloseBtn').addEventListener('click', () => closeReader());
+        document.getElementById('readerPrevBtn').addEventListener('click', () => navigateReader(-1));
+        document.getElementById('readerNextBtn').addEventListener('click', () => navigateReader(1));
+        document.getElementById('readerStarBtn').addEventListener('click', toggleReaderStar);
+        document.getElementById('readerEditBtn').addEventListener('click', () => {
+          if (state.readingId) openEditor(state.readingId);
+        });
+        document.getElementById('readerBody').addEventListener('dblclick', () => {
+          if (state.readingId) openEditor(state.readingId);
+        });
+        document.getElementById('readerTags').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-reader-tag]');
+          if (!btn) return;
+          const tag = btn.dataset.readerTag;
+          closeReader();
+          applyTagFilter(tag);
+        });
 
         // FAB & Editor Controls
         document.getElementById('fabNewEntry').addEventListener('click', () => openEditor(null));
-        document.getElementById('editorCloseBtn').addEventListener('click', closeEditor);
-        document.getElementById('editorDoneBtn').addEventListener('click', closeEditor);
+        document.getElementById('editorCloseBtn').addEventListener('click', () => closeEditor());
+        document.getElementById('editorDoneBtn').addEventListener('click', () => closeEditor());
         document.getElementById('editorDeleteBtn').addEventListener('click', deleteCurrentEntry);
 
         document.getElementById('editorStarBtn').addEventListener('click', () => {
@@ -2655,14 +3972,18 @@
           scheduleAutoSave();
         });
         document.getElementById('editorTitle').addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' && !e.isComposing) {
+          if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) {
             e.preventDefault();
             document.getElementById('editorText').focus();
           }
         });
         document.getElementById('editorText').addEventListener('input', () => {
           updateEditorCharCount();
+          autoResizeEditorTextarea();
           scheduleAutoSave();
+        });
+        window.addEventListener('resize', () => {
+          if (state.isEditorOpen) autoResizeEditorTextarea();
         });
 
         // Flush pending autosave on background / pagehide
@@ -2677,14 +3998,14 @@
           }
         });
 
-        // Editor Tags (Incremental Autocomplete)
+        // Editor Tags (Incremental Autocomplete + IME-safe Enter)
         const editorTagInput = document.getElementById('editorTagInput');
         editorTagInput.addEventListener('input', (e) => {
           state.editorTagQuery = e.target.value;
           renderEditorTags();
         });
         editorTagInput.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') {
+          if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) {
             e.preventDefault();
             addTagToEditor(editorTagInput.value);
           }
@@ -2755,18 +4076,16 @@
       }
 
       /* ======================================================================
-         10. Initialization & Service Worker Registration
+         11. Initialization & Service Worker Registration
          ====================================================================== */
       async function init() {
         bindEvents();
+        requestPersistentStorage();
 
         try {
           await reloadEntries();
           if (state.entries.length === 0) {
             await scanAndRecoverFromOtherDBs(true);
-          } else {
-            state.dbDiagnostics = await discoverAllDatabases();
-            renderDbDiagnostics();
           }
         } catch (err) {
           console.error('Init error:', err);
